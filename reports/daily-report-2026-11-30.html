@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+body{font-family:Arial,sans-serif;font-size:14px;color:#222;max-width:900px;margin:0 auto;padding:16px}
+h1{color:#1a237e;border-bottom:2px solid #1a237e;padding-bottom:6px}
+h2{color:#283593;margin-top:24px;margin-bottom:8px}
+table{border-collapse:collapse;width:100%;margin-bottom:16px}
+th{background:#e8eaf6;color:#1a237e;text-align:left;padding:8px 10px;font-size:13px}
+td{padding:7px 10px;border-bottom:1px solid #e0e0e0;font-size:13px;vertical-align:top}
+tr:hover td{background:#f5f5f5}
+.profit{color:#2e7d32;font-weight:bold}
+.loss{color:#c62828;font-weight:bold}
+.badge-ok{background:#e8f5e9;color:#2e7d32;padding:2px 7px;border-radius:10px;font-size:12px}
+.badge-warn{background:#fff8e1;color:#f57f17;padding:2px 7px;border-radius:10px;font-size:12px}
+.badge-err{background:#ffebee;color:#c62828;padding:2px 7px;border-radius:10px;font-size:12px}
+.badge-skip{background:#f3f3f3;color:#777;padding:2px 7px;border-radius:10px;font-size:12px}
+.box-ok{background:#f1f8e9;border-left:4px solid #66bb6a;padding:8px 12px;margin-bottom:12px}
+.box-warn{background:#fffde7;border-left:4px solid #ffca28;padding:8px 12px;margin-bottom:12px}
+.box-err{background:#ffebee;border-left:4px solid #ef5350;padding:8px 12px;margin-bottom:12px}
+</style>
+</head>
+<body>
+<p style="font-size:.85rem"><a href="../index.html">&larr; back to overview</a></p>
+
+<h1>ZTS Daily Report &#8212; 2026-11-30</h1>
+
+<div class="box-err">
+  <strong>Summary:</strong>
+  <ul>
+    <li><strong>Day realized P&amp;L <span class="loss">-$5,212.00</span></strong> across 79 closed groups (39 W / 39 L / 1 scratch). It breached the -$5k line because three October <code>idx_ic_45dte_estwin_paper</code> condors were force-closed at the 21-DTE exit for <strong>-$18,430</strong>. That was partly offset by two <code>sosnoff_put_ratio_1x2_paper</code> closes (+$10,690). Today's own entries netted <span class="profit">+$1,765.50</span>. All accounts are paper.</li>
+    <li><strong>The 0DTE MEIC EOD flatten failed at the close for the 3rd time in 5 sessions.</strong> The 15:55 EOD exits ran 6–8 minutes each. Their leg orders reached OMS at 16:01–16:02 and 15 were rejected as "Stale MDS quote". Six EOD bots logged <code>meic.exit.eod_incomplete</code>, and 7 SPXW MEIC groups are still open in the ledger. OMS also exhausted its DB pool at 15:55:33, which caused today's only bot error.</li>
+    <li>15,050 bot runs: 2,330 submitted, 703 no_action, 12,016 skipped, 1 error, 0 stuck in_progress. 232 orders: 208 filled, 16 rejected, 6 resting GTC, 1 pending, 1 cancelled. No limit-order fill was more than 5% away from its limit.</li>
+    <li>MDS ran all day on all 3 instances (00:00–16:32 ET). There was 1 unexpected DXLink drop (sydney 09:46:58, recovered in 1.38 s). The chronic <code>data_req.reconcile.cap_blocked</code> CRITICALs continued (1,792 today, down from about 13.5k on 11-27).</li>
+    <li>Iron-fly credit floor: 4 of 4 OK-trio fires priced above the 20.00 floor and were submitted, at R:R 2.5–2.75. All 4 flies closed at the 14:48 profit exit for +$1,625. <code>ibfly_0dte_30w_paper</code> also passed (+$200), and <code>jade_lizard_0dte_atm_paper</code> got NO-PRICE (stale-greeks guard).</li>
+  </ul>
+</div>
+
+<h2>Bot Fires</h2>
+<p style="color:#777;font-size:12px">One row per (bot, login, outcome class); identical skip cycles are collapsed. "submitted" cycles with no order id are exit/stop management loops (MEIC per-side stops etc.).</p>
+<table>
+  <tr><th>Time (ET)</th><th>Bot</th><th>Login</th><th>Result</th><th>ms</th><th>Detail</th></tr>
+  <tr><td>08:27</td><td>disc_ibfly_spx_pt</td><td>tommyboy</td><td><span class="badge-skip">skipped</span></td><td>21</td><td>213 cycles — [exit.no_entries] No open entries from &#x27;disc_ibfly_spx&#x27;</td></tr>
+  <tr><td>08:27</td><td>disc_put_spread_ladder</td><td>tommyboy</td><td><span class="badge-skip">skipped</span></td><td>108</td><td>87 cycles — [exit.no_entries] No open entries from &#x27;disc_put_spread&#x27;</td></tr>
+  <tr><td>08:27</td><td>disc_sniper_spx_target</td><td>tommyboy</td><td><span class="badge-skip">skipped</span></td><td>122</td><td>87 cycles — [exit.no_entries] No open entries from &#x27;disc_sniper_spx&#x27;</td></tr>
+  <tr><td>08:27</td><td>disc_sniper_spx_stop</td><td>tommyboy</td><td><span class="badge-skip">skipped</span></td><td>93</td><td>213 cycles — [exit.no_entries] No open entries from &#x27;disc_sniper_spx&#x27;</td></tr>
+  <tr><td>08:27</td><td>disc_dbl_diag_qqq_target</td><td>tommyboy</td><td><span class="badge-skip">skipped</span></td><td>147</td><td>75 cycles — [exit.no_entries] No open entries from &#x27;disc_dbl_diag_qqq&#x27;</td></tr>
+  <tr><td>08:27</td><td>disc_short_put_target</td><td>tommyboy</td><td><span class="badge-skip">skipped</span></td><td>134</td><td>75 cycles — [exit.no_entries] No open entries from &#x27;disc_short_put&#x27;</td></tr>
+  <tr><td>08:27</td><td>disc_lotto_fly_spx_target</td><td>tommyboy</td><td><span class="badge-skip">skipped</span></td><td>101</td><td>87 cycles — [exit.no_entries] No open entries from &#x27;disc_lotto_fly_spx&#x27;</td></tr>
+  <tr><td>08:27</td><td>disc_dbl_diag_qqq_stop</td><td>tommyboy</td><td><span class="badge-skip">skipped</span></td><td>136</td><td>75 cycles — [exit.no_entries] No open entries from &#x27;disc_dbl_diag_qqq&#x27;</td></tr>
+  <tr><td>08:27</td><td>disc_short_put_stop</td><td>tommyboy</td><td><span class="badge-skip">skipped</span></td><td>129</td><td>75 cycles — [exit.no_entries] No open entries from &#x27;disc_short_put&#x27;</td></tr>
+  <tr><td>08:27</td><td>disc_bull_call_ladder</td><td>tommyboy</td><td><span class="badge-skip">skipped</span></td><td>143</td><td>87 cycles — [exit.no_entries] No open entries from &#x27;disc_bull_call&#x27;</td></tr>
+  <tr><td>08:27</td><td>disc_batman_spx_call_touch</td><td>tommyboy</td><td><span class="badge-skip">skipped</span></td><td>184</td><td>75 cycles — [exit.no_entries] No open entries from &#x27;disc_batman_spx_call&#x27;</td></tr>
+  <tr><td>08:27</td><td>disc_batman_spx_call_target</td><td>tommyboy</td><td><span class="badge-skip">skipped</span></td><td>190</td><td>75 cycles — [exit.no_entries] No open entries from &#x27;disc_batman_spx_call&#x27;</td></tr>
+  <tr><td>08:27</td><td>disc_batman_spx_put_target</td><td>tommyboy</td><td><span class="badge-skip">skipped</span></td><td>181</td><td>75 cycles — [exit.no_entries] No open entries from &#x27;disc_batman_spx_put&#x27;</td></tr>
+  <tr><td>08:27</td><td>meic_resting_target</td><td>tommyboy</td><td><span class="badge-skip">skipped</span></td><td>25</td><td>75 cycles — [exit.no_entries] No open entries from &#x27;meic&#x27;</td></tr>
+  <tr><td>08:27</td><td>disc_batman_spx_put_touch</td><td>tommyboy</td><td><span class="badge-skip">skipped</span></td><td>188</td><td>75 cycles — [exit.no_entries] No open entries from &#x27;disc_batman_spx_put&#x27;</td></tr>
+  <tr><td>09:00</td><td>bwb_spx_put_mc2_target_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>19</td><td>84 cycles — [exit.no_entries] No open entries from &#x27;bwb_spx_put_mc2_kaity_paper&#x27;</td></tr>
+  <tr><td>09:00</td><td>disc_iron_man_es_target</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>669</td><td>84 cycles — [exit.hold] All 1 entries held — no resting target to place</td></tr>
+  <tr><td>09:00</td><td>disc_iron_man_es_target</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>506</td><td>84 cycles — [exit.no_entries] No open entries from &#x27;disc_iron_man_es&#x27;</td></tr>
+  <tr><td>09:00</td><td>bwb_spx_put_1030_target_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>26</td><td>82 cycles — [exit.no_entries] No open entries from &#x27;bwb_spx_put_1030_kaity_paper&#x27;</td></tr>
+  <tr><td>09:00</td><td>iron_man_target_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>22</td><td>84 cycles — [exit.no_entries] No open entries from &#x27;iron_man_kaity_paper&#x27;</td></tr>
+  <tr><td>09:00</td><td>bwb_spx_put_pt50_target_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>21</td><td>82 cycles — [exit.no_entries] No open entries from &#x27;bwb_spx_put_pt50_kaity_paper&#x27;</td></tr>
+  <tr><td>09:00</td><td>bwb_spx_put_target_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>26</td><td>82 cycles — [exit.no_entries] No open entries from &#x27;bwb_spx_put_kaity_paper&#x27;</td></tr>
+  <tr><td>09:00</td><td>disc_bwb_put_spx_target</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>523</td><td>84 cycles — [exit.no_entries] No open entries from &#x27;disc_bwb_put_spx&#x27;</td></tr>
+  <tr><td>09:00</td><td>disc_ibfly_es_pt</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>24</td><td>420 cycles — [exit.no_entries] No open entries from &#x27;disc_ibfly_es&#x27;</td></tr>
+  <tr><td>09:00</td><td>disc_ibfly_spx_pt</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>217</td><td>210 cycles — [exit.no_entries] No open entries from &#x27;disc_ibfly_spx&#x27;</td></tr>
+  <tr><td>09:00</td><td>disc_iron_man_spx_target</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>481</td><td>84 cycles — [exit.no_entries] No open entries from &#x27;disc_iron_man_spx&#x27;</td></tr>
+  <tr><td>09:00</td><td>disc_put_spread_ladder</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>457</td><td>84 cycles — [exit.no_entries] No open entries from &#x27;disc_put_spread&#x27;</td></tr>
+  <tr><td>09:00</td><td>bwb_spx_put_1130_target_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>22</td><td>84 cycles — [exit.no_entries] No open entries from &#x27;bwb_spx_put_1130_kaity_paper&#x27;</td></tr>
+  <tr><td>09:00</td><td>bwb_spx_put_1000_target_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>21</td><td>82 cycles — [exit.no_entries] No open entries from &#x27;bwb_spx_put_1000_kaity_paper&#x27;</td></tr>
+  <tr><td>09:00</td><td>bwb_spx_put_mc1_target_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>25</td><td>82 cycles — [exit.no_entries] No open entries from &#x27;bwb_spx_put_mc1_kaity_paper&#x27;</td></tr>
+  <tr><td>09:30</td><td>neglected_strangle_stop_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>465</td><td>12 cycles — [exit.no_entries] No open entries from &#x27;neglected_strangle_entry_paper&#x27;</td></tr>
+  <tr><td>09:31</td><td>earnings_bull_put_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>167</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;earnings_bull_put_entry_paper&#x27;</td></tr>
+  <tr><td>09:31</td><td>pead_call_spread_entry_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>14</td><td>1 cycle — [watchlist.empty] Watchlist &#x27;earnings_play&#x27; is empty</td></tr>
+  <tr><td>09:31</td><td>pead_abs_call_spread_entry_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>12</td><td>1 cycle — [watchlist.empty] Watchlist &#x27;earnings_play&#x27; is empty</td></tr>
+  <tr><td>09:31</td><td>neglected_strangle_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>159</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;neglected_strangle_entry_paper&#x27;</td></tr>
+  <tr><td>09:31</td><td>atlas_bear_call_strict_exit</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>154</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;atlas_bear_call_strict_entry&#x27;</td></tr>
+  <tr><td>09:31</td><td>earnings_bear_call_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>58</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;earnings_bear_call_entry_paper&#x27;</td></tr>
+  <tr><td>09:31</td><td>atlas_breakout_exit</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>59</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;atlas_breakout_entry&#x27;</td></tr>
+  <tr><td>09:31</td><td>atlas_bull_put_strict_exit</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>52</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;atlas_bull_put_strict_entry&#x27;</td></tr>
+  <tr><td>09:31</td><td>atlas_ic_calibrated_exit</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>15</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;atlas_ic_calibrated_entry&#x27;</td></tr>
+  <tr><td>09:31</td><td>atlas_ic_strict_exit</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>10</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;atlas_ic_strict_entry&#x27;</td></tr>
+  <tr><td>09:31</td><td>pead_p7_call_spread_entry_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>12</td><td>1 cycle — [watchlist.empty] Watchlist &#x27;earnings_play&#x27; is empty</td></tr>
+  <tr><td>09:31</td><td>pead_r4_call_spread_entry_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>14</td><td>1 cycle — [watchlist.empty] Watchlist &#x27;earnings_play&#x27; is empty</td></tr>
+  <tr><td>09:32</td><td>earnings_ic_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>52</td><td>6 cycles — [exit.no_entries] No open entries from &#x27;earnings_ic_entry_paper&#x27;</td></tr>
+  <tr><td>09:32</td><td>iron_man_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>17403</td><td>1 cycle — [structure.unresolvable] Cannot resolve structure: long_call_inner: no_greeks (greeks surface inconsistent with fresh parity_forward reference (delta-implied ATM 7300.0 vs parity_forwar…</td></tr>
+  <tr><td>09:35</td><td>bwb_rsi_put_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>16</td><td>1 cycle — [gate.feature] feature:rsi_state:neutral_not_in_allowed</td></tr>
+  <tr><td>09:35</td><td>bwb_rsi_call_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>15</td><td>1 cycle — [gate.feature] feature:rsi_state:neutral_not_in_allowed</td></tr>
+  <tr><td>09:35</td><td>jade_lizard_0dte_atm_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>16654</td><td>1 cycle — [structure.unresolvable] Cannot resolve structure: short_put: no_greeks (greeks surface inconsistent with fresh parity_forward reference (delta-implied ATM 7300.0 vs parity_forward 7337…</td></tr>
+  <tr><td>09:35</td><td>ic_0dte_em_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>19462</td><td>1 cycle — [filter.threshold] short_call delta 0.160 exceeds box-edge threshold 0.120 — EM compressed; skip the day</td></tr>
+  <tr><td>09:35</td><td>ic_0dte_em_paper</td><td>sydney</td><td><span class="badge-skip">skipped</span></td><td>24095</td><td>1 cycle — [filter.threshold] short_call delta 0.160 exceeds box-edge threshold 0.120 — EM compressed; skip the day</td></tr>
+  <tr><td>09:35</td><td>pead_abs_dte_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>146</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;pead_abs_call_spread_entry_paper&#x27;</td></tr>
+  <tr><td>09:35</td><td>pead_dte_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>144</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;pead_call_spread_entry_paper&#x27;</td></tr>
+  <tr><td>09:35</td><td>pead_r4_dte_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>9</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;pead_r4_call_spread_entry_paper&#x27;</td></tr>
+  <tr><td>09:35</td><td>pead_p7_dte_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>157</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;pead_p7_call_spread_entry_paper&#x27;</td></tr>
+  <tr><td>09:42</td><td>ic_0dte_em_bwb_defense_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>268</td><td>5 cycles — [signal.absent] &#x27;ic_0dte_em_paper&#x27; has no filled entry today to defend</td></tr>
+  <tr><td>10:00</td><td>put_spreads_exit</td><td>sydney</td><td><span class="badge-skip">skipped</span></td><td>100</td><td>72 cycles — [exit.no_entries] No open entries from &#x27;put_spreads&#x27;</td></tr>
+  <tr><td>10:00</td><td>disc_dbl_cal_es_target</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>703</td><td>144 cycles — [exit.no_entries] No open entries from &#x27;disc_dbl_cal_es&#x27;</td></tr>
+  <tr><td>10:00</td><td>dbl_cal_fut_target_individual</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>31</td><td>72 cycles — [exit.no_entries] No open entries from &#x27;dbl_cal_fut_individual&#x27;</td></tr>
+  <tr><td>10:00</td><td>disc_dbl_cal_es_stop</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>617</td><td>144 cycles — [exit.no_entries] No open entries from &#x27;disc_dbl_cal_es&#x27;</td></tr>
+  <tr><td>10:00</td><td>batman_spx_call_target_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>31</td><td>72 cycles — [exit.no_entries] No open entries from &#x27;batman_spx_call_kaity_paper&#x27;</td></tr>
+  <tr><td>10:00</td><td>dbl_cal_fut_stop_individual</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>30</td><td>72 cycles — [exit.no_entries] No open entries from &#x27;dbl_cal_fut_individual&#x27;</td></tr>
+  <tr><td>10:00</td><td>batman_spx_put_touch_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>29</td><td>72 cycles — [exit.no_entries] No open entries from &#x27;batman_spx_put_kaity_paper&#x27;</td></tr>
+  <tr><td>10:00</td><td>batman_spx_put_target_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>31</td><td>72 cycles — [exit.no_entries] No open entries from &#x27;batman_spx_put_kaity_paper&#x27;</td></tr>
+  <tr><td>10:00</td><td>idx_ic_45dte_5w_resting_target</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>567</td><td>72 cycles — [exit.no_entries] No open entries from &#x27;idx_ic_45dte_5w&#x27;</td></tr>
+  <tr><td>10:00</td><td>bwb_rsi_call_target_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>330</td><td>72 cycles — [exit.no_entries] No open entries from &#x27;bwb_rsi_call_kaity_paper&#x27;</td></tr>
+  <tr><td>10:00</td><td>batman_spx_call_touch_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>29</td><td>72 cycles — [exit.no_entries] No open entries from &#x27;batman_spx_call_kaity_paper&#x27;</td></tr>
+  <tr><td>10:00</td><td>batman_es_call_touch_szagar_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>26</td><td>72 cycles — [exit.no_entries] No open entries from &#x27;batman_es_call_szagar_paper&#x27;</td></tr>
+  <tr><td>10:00</td><td>bwb_spx_put_1000_kaity_paper</td><td>kaity</td><td><span class="badge-ok">submitted</span></td><td>3676</td><td>SPX · OMS-FB651A6447E3 · TG-30042</td></tr>
+  <tr><td>10:00</td><td>bwb_rsi_put_target_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>519</td><td>72 cycles — [exit.no_entries] No open entries from &#x27;bwb_rsi_put_kaity_paper&#x27;</td></tr>
+  <tr><td>10:00</td><td>fut_ibfly_0dte_30w_ok_resting_target_individual</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>28</td><td>72 cycles — [exit.no_entries] No open entries from &#x27;fut_ibfly_0dte_30w_ok_individual&#x27;</td></tr>
+  <tr><td>10:00</td><td>bwb_rsi_put_touch_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>501</td><td>72 cycles — [exit.no_entries] No open entries from &#x27;bwb_rsi_put_kaity_paper&#x27;</td></tr>
+  <tr><td>10:00</td><td>batman_es_call_target_szagar_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>26</td><td>72 cycles — [exit.no_entries] No open entries from &#x27;batman_es_call_szagar_paper&#x27;</td></tr>
+  <tr><td>10:00</td><td>bwb_rsi_call_touch_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>548</td><td>72 cycles — [exit.no_entries] No open entries from &#x27;bwb_rsi_call_kaity_paper&#x27;</td></tr>
+  <tr><td>10:00</td><td>batman_es_put_target_szagar_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>27</td><td>72 cycles — [exit.no_entries] No open entries from &#x27;batman_es_put_szagar_paper&#x27;</td></tr>
+  <tr><td>10:00</td><td>batman_es_put_touch_szagar_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>24</td><td>72 cycles — [exit.no_entries] No open entries from &#x27;batman_es_put_szagar_paper&#x27;</td></tr>
+  <tr><td>10:00</td><td>dbl_cal_fut_ext_stop_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>23</td><td>46 cycles — [exit.no_entries] No open entries from &#x27;dbl_cal_fut_ext_paper&#x27;</td></tr>
+  <tr><td>10:00</td><td>meic</td><td>tommyboy</td><td><span class="badge-skip">skipped</span></td><td>8</td><td>6 cycles — [gate.enablement] bot disabled (flag=0)</td></tr>
+  <tr><td>10:00</td><td>disc_batman_spx_call_target</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>585</td><td>72 cycles — [exit.no_entries] No open entries from &#x27;disc_batman_spx_call&#x27;</td></tr>
+  <tr><td>10:00</td><td>pmcc_itm_qqq_roll_paper</td><td>tommyboy</td><td><span class="badge-skip">skipped</span></td><td>191</td><td>24 cycles — [exit.hold] No short leg due to roll on 1 open PMCC(s)</td></tr>
+  <tr><td>10:00</td><td>dbl_cal_fut_ext_target_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>23</td><td>47 cycles — [exit.no_entries] No open entries from &#x27;dbl_cal_fut_ext_paper&#x27;</td></tr>
+  <tr><td>10:00</td><td>pmcc_itm_qqq_anchor_exit_paper</td><td>tommyboy</td><td><span class="badge-skip">skipped</span></td><td>343</td><td>12 cycles — [exit.hold] Anchor still carries time value on 1 open PMCC(s)</td></tr>
+  <tr><td>10:00</td><td>disc_batman_spx_call_touch</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>654</td><td>72 cycles — [exit.no_entries] No open entries from &#x27;disc_batman_spx_call&#x27;</td></tr>
+  <tr><td>10:00</td><td>disc_batman_spx_put_touch</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>590</td><td>72 cycles — [exit.no_entries] No open entries from &#x27;disc_batman_spx_put&#x27;</td></tr>
+  <tr><td>10:00</td><td>disc_batman_spx_put_target</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>686</td><td>72 cycles — [exit.no_entries] No open entries from &#x27;disc_batman_spx_put&#x27;</td></tr>
+  <tr><td>10:00</td><td>dbl_cal_etf_ext_stop_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>53</td><td>46 cycles — [exit.no_entries] No open entries from &#x27;dbl_cal_etf_ext_kaity_paper&#x27;</td></tr>
+  <tr><td>10:00</td><td>disc_dbl_cal_qqq_stop</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>628</td><td>72 cycles — [exit.no_entries] No open entries from &#x27;disc_dbl_cal_qqq&#x27;</td></tr>
+  <tr><td>10:00</td><td>dbl_cal_etf_ext_target_kaity_paper</td><td>kaity</td><td><span class="badge-skip">no_action</span></td><td>580</td><td>27 cycles — no action</td></tr>
+  <tr><td>10:00</td><td>dbl_cal_etf_ext_target_kaity_paper_weekly</td><td>kaity</td><td><span class="badge-skip">no_action</span></td><td>556</td><td>72 cycles — no action</td></tr>
+  <tr><td>10:00</td><td>dbl_cal_etf_ext_stop_kaity_paper_weekly</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>596</td><td>72 cycles — [exit.hold] All 1 entries above the stop threshold</td></tr>
+  <tr><td>10:00</td><td>disc_dbl_cal_spx_target</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>697</td><td>72 cycles — [exit.no_entries] No open entries from &#x27;disc_dbl_cal_spx&#x27;</td></tr>
+  <tr><td>10:00</td><td>disc_dbl_cal_spx_stop</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>662</td><td>72 cycles — [exit.no_entries] No open entries from &#x27;disc_dbl_cal_spx&#x27;</td></tr>
+  <tr><td>10:00</td><td>disc_dbl_cal_qqq_target</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>659</td><td>72 cycles — [exit.no_entries] No open entries from &#x27;disc_dbl_cal_qqq&#x27;</td></tr>
+  <tr><td>10:00</td><td>dbl_cal_idx_stop_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>536</td><td>72 cycles — [exit.hold] All 1 entries above the stop threshold</td></tr>
+  <tr><td>10:00</td><td>dbl_cal_etf_stop_kaity_paper</td><td>kaity</td><td><span class="badge-skip">no_action</span></td><td>1397</td><td>1 cycles — no action</td></tr>
+  <tr><td>10:00</td><td>dbl_diag_etf_stop_kaity_paper</td><td>kaity</td><td><span class="badge-skip">no_action</span></td><td>1426</td><td>1 cycles — no action</td></tr>
+  <tr><td>10:00</td><td>dbl_diag_etf_target_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>44</td><td>46 cycles — [exit.no_entries] No open entries from &#x27;dbl_diag_etf_kaity_paper&#x27;</td></tr>
+  <tr><td>10:00</td><td>dbl_cal_etf_target_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>32</td><td>46 cycles — [exit.no_entries] No open entries from &#x27;dbl_cal_etf_kaity_paper&#x27;</td></tr>
+  <tr><td>10:00</td><td>dbl_cal_idx_ext_stop_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>584</td><td>72 cycles — [exit.hold] All 1 entries above the stop threshold</td></tr>
+  <tr><td>10:00</td><td>disc_short_put_target</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>580</td><td>72 cycles — [exit.no_entries] No open entries from &#x27;disc_short_put&#x27;</td></tr>
+  <tr><td>10:00</td><td>disc_dbl_diag_qqq_stop</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>672</td><td>72 cycles — [exit.no_entries] No open entries from &#x27;disc_dbl_diag_qqq&#x27;</td></tr>
+  <tr><td>10:00</td><td>dbl_cal_etf_stop_kaity_paper_weekly</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>573</td><td>72 cycles — [exit.hold] All 1 entries above the stop threshold</td></tr>
+  <tr><td>10:00</td><td>fut_ic_45dte_profit_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>769</td><td>71 cycles — [exit.hold] No entries at profit target</td></tr>
+  <tr><td>10:00</td><td>dbl_cal_etf_target_kaity_paper_weekly</td><td>kaity</td><td><span class="badge-skip">no_action</span></td><td>498</td><td>72 cycles — no action</td></tr>
+  <tr><td>10:00</td><td>disc_dbl_diag_qqq_target</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>678</td><td>72 cycles — [exit.no_entries] No open entries from &#x27;disc_dbl_diag_qqq&#x27;</td></tr>
+  <tr><td>10:00</td><td>dbl_cal_idx_target_kaity_paper</td><td>kaity</td><td><span class="badge-skip">no_action</span></td><td>494</td><td>72 cycles — no action</td></tr>
+  <tr><td>10:00</td><td>dbl_cal_idx_ext_target_kaity_paper</td><td>kaity</td><td><span class="badge-skip">no_action</span></td><td>551</td><td>72 cycles — no action</td></tr>
+  <tr><td>10:00</td><td>itm_diag_etf_stop_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>524</td><td>72 cycles — [exit.hold] All 1 entries above the stop threshold</td></tr>
+  <tr><td>10:00</td><td>itm_diag_etf_target_kaity_paper</td><td>kaity</td><td><span class="badge-skip">no_action</span></td><td>495</td><td>72 cycles — no action</td></tr>
+  <tr><td>10:00</td><td>ravish_short_put_stop_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>32</td><td>72 cycles — [exit.no_entries] No open entries from &#x27;ravish_short_put_kaity_paper&#x27;</td></tr>
+  <tr><td>10:00</td><td>ravish_short_put_target_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>22</td><td>72 cycles — [exit.no_entries] No open entries from &#x27;ravish_short_put_kaity_paper&#x27;</td></tr>
+  <tr><td>10:00</td><td>fut_ic_45dte_volx_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>18</td><td>69 cycles — [exit.no_entries] No open entries from &#x27;fut_ic_45dte_volx_paper&#x27;</td></tr>
+  <tr><td>10:00</td><td>idx_ic_45dte_21dte_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>13</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;idx_ic_45dte_paper&#x27;</td></tr>
+  <tr><td>10:00</td><td>ibfly_0dte_30w_resting_target_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>33</td><td>60 cycles — [exit.no_entries] No open entries from &#x27;ibfly_0dte_30w_paper&#x27;</td></tr>
+  <tr><td>10:00</td><td>disc_short_put_stop</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>553</td><td>72 cycles — [exit.no_entries] No open entries from &#x27;disc_short_put&#x27;</td></tr>
+  <tr><td>10:00</td><td>idx_ic_45dte_profit_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>20</td><td>72 cycles — [exit.no_entries] No open entries from &#x27;idx_ic_45dte_paper&#x27;</td></tr>
+  <tr><td>10:00</td><td>idx_ic_45dte_estwin_profit_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>2054</td><td>71 cycles — [exit.hold] No entries at profit target</td></tr>
+  <tr><td>10:00</td><td>spx_call_cal_7dte_wed_target_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>17</td><td>72 cycles — [exit.no_entries] No open entries from &#x27;spx_call_cal_7dte_wed_kaity_paper&#x27;</td></tr>
+  <tr><td>10:00</td><td>idx_ic_45dte_resting_target_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>20</td><td>72 cycles — [exit.no_entries] No open entries from &#x27;idx_ic_45dte_paper&#x27;</td></tr>
+  <tr><td>10:00</td><td>spx_call_cal_7dte_wed_ts_target_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>19</td><td>72 cycles — [exit.no_entries] No open entries from &#x27;spx_call_cal_7dte_wed_ts_kaity_paper&#x27;</td></tr>
+  <tr><td>10:00</td><td>idx_ic_45dte_volx_21dte_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>1336</td><td>1 cycle — [exit.hold] All 3 entries above DTE threshold (21)</td></tr>
+  <tr><td>10:00</td><td>spx_call_cal_7dte_fri_ts_target_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>38</td><td>72 cycles — [exit.no_entries] No open entries from &#x27;spx_call_cal_7dte_fri_ts_kaity_paper&#x27;</td></tr>
+  <tr><td>10:00</td><td>systest_meic_kaity</td><td>kaity</td><td><span class="badge-ok">submitted</span> ×10</td><td>41415</td><td>SPX · OMS-BC5246AE3927 · TG-30050; SPX · OMS-7FF3CE1117A7 · TG-30070; SPX · OMS-177614FF3C94 · TG-30122; SPX · OMS-ABBCECB6502A · TG-30143 … (+6 more)</td></tr>
+  <tr><td>10:00</td><td>smb_momo_qqq_atr_v1</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>16</td><td>60 cycles — [gate.enablement] bot disabled (flag=0)</td></tr>
+  <tr><td>10:00</td><td>smb_momo_atr_v1</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>11</td><td>60 cycles — [gate.enablement] bot disabled (flag=0)</td></tr>
+  <tr><td>10:00</td><td>systest_meic_stop_kaity</td><td>kaity</td><td><span class="badge-ok">submitted</span> ×72</td><td>2475</td><td>72 cycle(s) — submitted (exit/manage loop; order ids not on the run record)</td></tr>
+  <tr><td>10:00</td><td>pead_r4_profit_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>18</td><td>12 cycles — [exit.no_entries] No open entries from &#x27;pead_r4_call_spread_entry_paper&#x27;</td></tr>
+  <tr><td>10:00</td><td>idx_ic_45dte_volx_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>908</td><td>72 cycles — [exit.hold] 3 entries held (close_unpriceable x3)</td></tr>
+  <tr><td>10:00</td><td>pead_profit_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>128</td><td>12 cycles — [exit.no_entries] No open entries from &#x27;pead_call_spread_entry_paper&#x27;</td></tr>
+  <tr><td>10:00</td><td>smb_momo_trail</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>24</td><td>67 cycles — [exit.no_entries] No open entries from &#x27;smb_momo_v1&#x27;</td></tr>
+  <tr><td>10:00</td><td>smb_momo_qqq_v1</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>28</td><td>47 cycles — [filter.threshold] TICK not trending (ma10=-234, close=77, threshold=±200)</td></tr>
+  <tr><td>10:00</td><td>jade_lizard_0dte_atm_target_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>21</td><td>72 cycles — [exit.no_entries] No open entries from &#x27;jade_lizard_0dte_atm_paper&#x27;</td></tr>
+  <tr><td>10:00</td><td>pead_abs_profit_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>18</td><td>12 cycles — [exit.no_entries] No open entries from &#x27;pead_abs_call_spread_entry_paper&#x27;</td></tr>
+  <tr><td>10:00</td><td>smb_momo_atr_trail</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>29</td><td>180 cycles — [exit.no_entries] No open entries from &#x27;smb_momo_atr_v1&#x27;</td></tr>
+  <tr><td>10:00</td><td>smb_momo_v1</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>32</td><td>48 cycles — [filter.threshold] TICK not trending (ma10=-234, close=77, threshold=±200)</td></tr>
+  <tr><td>10:00</td><td>sniper_ic</td><td>kaity</td><td><span class="badge-ok">submitted</span></td><td>20465</td><td>SPX · OMS-63A3EE120CBB · TG-30044</td></tr>
+  <tr><td>10:00</td><td>sniper_ic_target</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>15</td><td>69 cycles — [exit.no_entries] No open entries from &#x27;sniper_ic&#x27;</td></tr>
+  <tr><td>10:00</td><td>sosnoff_put_ratio_1x2_es_stop_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>811</td><td>72 cycles — [exit.hold] All 3 entries above the stop threshold</td></tr>
+  <tr><td>10:00</td><td>sosnoff_jade_lizard_target_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>26</td><td>8 cycles — [exit.no_entries] No open entries from &#x27;sosnoff_jade_lizard_paper&#x27;</td></tr>
+  <tr><td>10:00</td><td>sosnoff_bwb_call_target_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>15</td><td>9 cycles — [exit.no_entries] No open entries from &#x27;sosnoff_bwb_call_paper&#x27;</td></tr>
+  <tr><td>10:00</td><td>smb_momo_qqq_atr_trail</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>29</td><td>180 cycles — [exit.no_entries] No open entries from &#x27;smb_momo_qqq_atr_v1&#x27;</td></tr>
+  <tr><td>10:00</td><td>sosnoff_put_ratio_1x2_stop_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>2029</td><td>72 cycles — [exit.hold] 19 entries held (condition_not_met x18, positions_absent x1)</td></tr>
+  <tr><td>10:00</td><td>sosnoff_put_ratio_1x2_es_target_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>811</td><td>72 cycles — [exit.hold] No entries at profit target</td></tr>
+  <tr><td>10:00</td><td>sosnoff_put_ratio_1x2_target_paper</td><td>szagar</td><td><span class="badge-ok">submitted</span> ×2</td><td>36783</td><td>2 cycle(s) — submitted (exit/manage loop; order ids not on the run record)</td></tr>
+  <tr><td>10:00</td><td>pead_p7_profit_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>984</td><td>12 cycles — [exit.no_entries] No open entries from &#x27;pead_p7_call_spread_entry_paper&#x27;</td></tr>
+  <tr><td>10:00</td><td>sosnoff_put_spread_target_paper</td><td>szagar</td><td><span class="badge-skip">no_action</span></td><td>619</td><td>72 cycles — no action</td></tr>
+  <tr><td>10:00</td><td>sosnoff_strangle_stop_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>1188</td><td>72 cycles — [exit.hold] All 10 entries above the stop threshold</td></tr>
+  <tr><td>10:00</td><td>sosnoff_strangle_roll_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>626</td><td>24 cycles — [exit.hold] No side tested on 10 open strangle(s)</td></tr>
+  <tr><td>10:00</td><td>sosnoff_strangle_profit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>1064</td><td>72 cycles — [exit.hold] No entries at profit target</td></tr>
+  <tr><td>10:00</td><td>tasty_roll_chain_mes_stop_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>365</td><td>72 cycles — [exit.no_entries] No open entries from &#x27;tasty_roll_chain_mes_paper&#x27;</td></tr>
+  <tr><td>10:00</td><td>tasty_roll_chain_mes_roll_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>744</td><td>24 cycles — [exit.no_entries] No open entries from &#x27;tasty_roll_chain_mes_paper&#x27;</td></tr>
+  <tr><td>10:00</td><td>tasty_roll_chain_roll_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>680</td><td>24 cycles — [exit.hold] Holding 1 strangle chain(s)</td></tr>
+  <tr><td>10:00</td><td>tasty_roll_chain_stop_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>585</td><td>72 cycles — [exit.hold] All 1 entries above the stop threshold</td></tr>
+  <tr><td>10:00</td><td>taylor_put_ratio_90dte_es_stop_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>669</td><td>72 cycles — [exit.hold] All 2 entries above the stop threshold</td></tr>
+  <tr><td>10:00</td><td>taylor_put_ratio_90dte_es_target_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>758</td><td>72 cycles — [exit.hold] No entries at profit target</td></tr>
+  <tr><td>10:00</td><td>taylor_short_put_ctrl_es_stop_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>653</td><td>72 cycles — [exit.hold] All 2 entries above the stop threshold</td></tr>
+  <tr><td>10:00</td><td>taylor_short_put_ctrl_es_target_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>673</td><td>72 cycles — [exit.hold] No entries at profit target</td></tr>
+  <tr><td>10:00</td><td>vol_pairs_stop_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>338</td><td>72 cycles — [exit.no_entries] No open entries from &#x27;vol_pairs_entry_paper&#x27;</td></tr>
+  <tr><td>10:00</td><td>vol_pairs_entry_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>375</td><td>1 cycle — [filter.threshold] IWM-SPY IV spread -35.1 below min 10.0</td></tr>
+  <tr><td>10:00</td><td>tom_profit_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>756</td><td>12 cycles — [exit.no_entries] No open entries from &#x27;tom_call_spread_entry_paper&#x27;</td></tr>
+  <tr><td>10:00</td><td>tom_call_spread_entry_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>9255</td><td>1 cycle — [debit.above_max] Debit 9.60 exceeds maximum 3.00</td></tr>
+  <tr><td>10:00</td><td>vol_pairs_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>904</td><td>12 cycles — [exit.no_entries] No open entries from &#x27;vol_pairs_entry_paper&#x27;</td></tr>
+  <tr><td>10:00</td><td>smb_momo_qqq_trail</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>21</td><td>149 cycles — [exit.no_entries] No open entries from &#x27;smb_momo_qqq_v1&#x27;</td></tr>
+  <tr><td>10:00</td><td>sniper_ir_target</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>21</td><td>70 cycles — [exit.no_entries] No open entries from &#x27;sniper_ir&#x27;</td></tr>
+  <tr><td>10:00</td><td>sniper_ir_stop</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>17</td><td>174 cycles — [exit.no_entries] No open entries from &#x27;sniper_ir&#x27;</td></tr>
+  <tr><td>10:00</td><td>sniper_ir</td><td>kaity</td><td><span class="badge-ok">submitted</span></td><td>20274</td><td>SPX · OMS-4D75A1A33548 · TG-30043</td></tr>
+  <tr><td>10:00</td><td>sniper_tv_target</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>233</td><td>72 cycles — [exit.no_entries] No open entries from &#x27;sniper_tv&#x27;</td></tr>
+  <tr><td>10:00</td><td>sniper_tv_stop</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>136</td><td>180 cycles — [exit.no_entries] No open entries from &#x27;sniper_tv&#x27;</td></tr>
+  <tr><td>10:02</td><td>sniper_ir_stop</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>375</td><td>5 cycles — [exit.hold] All 1 entries above the stop threshold</td></tr>
+  <tr><td>10:05</td><td>bwb_spx_put_1000_target_kaity_paper</td><td>kaity</td><td><span class="badge-skip">no_action</span></td><td>826</td><td>2 cycles — no action</td></tr>
+  <tr><td>10:05</td><td>dbl_cal_etf_ext_target_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>15</td><td>45 cycles — [exit.no_entries] No open entries from &#x27;dbl_cal_etf_ext_kaity_paper&#x27;</td></tr>
+  <tr><td>10:05</td><td>dbl_cal_etf_stop_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>15</td><td>45 cycles — [exit.no_entries] No open entries from &#x27;dbl_cal_etf_kaity_paper&#x27;</td></tr>
+  <tr><td>10:05</td><td>dbl_diag_etf_stop_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>17</td><td>45 cycles — [exit.no_entries] No open entries from &#x27;dbl_diag_etf_kaity_paper&#x27;</td></tr>
+  <tr><td>10:05</td><td>idx_ic_45dte_estwin_profit_exit_paper</td><td>szagar</td><td><span class="badge-skip">no_action</span></td><td>87393</td><td>1 cycles — no action</td></tr>
+  <tr><td>10:05</td><td>sniper_ic_target</td><td>kaity</td><td><span class="badge-skip">no_action</span></td><td>385</td><td>3 cycles — no action</td></tr>
+  <tr><td>10:05</td><td>sniper_ir_target</td><td>kaity</td><td><span class="badge-skip">no_action</span></td><td>548</td><td>2 cycles — no action</td></tr>
+  <tr><td>10:05</td><td>idx_ic_45dte_5w_21dte_exit</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>440</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;idx_ic_45dte_5w&#x27;</td></tr>
+  <tr><td>10:05</td><td>ravish_short_put_dte_exit_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>14</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;ravish_short_put_kaity_paper&#x27;</td></tr>
+  <tr><td>10:05</td><td>idx_ic_45dte_estwin_21dte_exit_paper</td><td>szagar</td><td><span class="badge-ok">submitted</span></td><td>85618</td><td>1 cycle(s) — submitted (exit/manage loop; order ids not on the run record)</td></tr>
+  <tr><td>10:05</td><td>sosnoff_put_spread_21dte_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>599</td><td>1 cycle — [exit.hold] All 2 entries above DTE threshold (15)</td></tr>
+  <tr><td>10:05</td><td>taylor_put_ratio_90dte_es_dte_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>487</td><td>1 cycle — [exit.hold] All 1 entries above DTE threshold (15)</td></tr>
+  <tr><td>10:05</td><td>taylor_short_put_ctrl_es_dte_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>471</td><td>1 cycle — [exit.hold] All 1 entries above DTE threshold (15)</td></tr>
+  <tr><td>10:05</td><td>sosnoff_put_ratio_1x2_es_dte_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>662</td><td>1 cycle — [exit.hold] All 2 entries above DTE threshold (15)</td></tr>
+  <tr><td>10:05</td><td>sosnoff_put_ratio_1x2_dte_exit_paper</td><td>szagar</td><td><span class="badge-skip">no_action</span></td><td>36264</td><td>1 cycles — no action</td></tr>
+  <tr><td>10:06</td><td>sosnoff_jade_lizard_21dte_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>16</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;sosnoff_jade_lizard_paper&#x27;</td></tr>
+  <tr><td>10:07</td><td>sosnoff_bwb_call_dte_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>19</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;sosnoff_bwb_call_paper&#x27;</td></tr>
+  <tr><td>10:08</td><td>sosnoff_strangle_21dte_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>542</td><td>1 cycle — [exit.hold] All 9 entries above DTE threshold (15)</td></tr>
+  <tr><td>10:10</td><td>sosnoff_put_ratio_1x2_target_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>1530</td><td>70 cycles — [exit.hold] 19 entries held (condition_not_met x18, positions_absent x1)</td></tr>
+  <tr><td>10:12</td><td>sniper_ir_stop</td><td>kaity</td><td><span class="badge-skip">no_action</span></td><td>393</td><td>1 cycles — no action</td></tr>
+  <tr><td>10:15</td><td>sniper_ir</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>18</td><td>2 cycles — [entry.duplicate_day] Already entered SPX today</td></tr>
+  <tr><td>10:15</td><td>fut_ic_45dte_21dte_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>417</td><td>1 cycle — [exit.hold] All 2 entries above DTE threshold (21)</td></tr>
+  <tr><td>10:15</td><td>fut_ic_45dte_volx_21dte_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>24</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;fut_ic_45dte_volx_paper&#x27;</td></tr>
+  <tr><td>10:20</td><td>ic_16d_5w_21dte_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>13</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;ic_16d_5w_paper&#x27;</td></tr>
+  <tr><td>10:30</td><td>sniper_ir</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>33</td><td>9 cycles — [signal.absent] position_in_range=0.88 is mid-range (0.1-0.9); no directional edge</td></tr>
+  <tr><td>10:30</td><td>put_spreads</td><td>sydney</td><td><span class="badge-skip">skipped</span></td><td>51</td><td>1 cycle — [watchlist.empty] Watchlist &#x27;put-spreads&#x27; is empty</td></tr>
+  <tr><td>10:30</td><td>batman_spx_call_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>18328</td><td>1 cycle — [structure.unresolvable] Cannot resolve structure: long_low: no_strike_in_tolerance (no match for offset_from (strike 7975.0 not listed in this expiration)); long_high: no_strike_in_tol…</td></tr>
+  <tr><td>10:30</td><td>batman_spx_put_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>18387</td><td>1 cycle — [structure.unresolvable] Cannot resolve structure: long_high: no_strike_in_tolerance (no match for offset_from (strike 6325.0 not listed in this expiration))</td></tr>
+  <tr><td>10:30</td><td>batman_es_call_szagar_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>16377</td><td>1 cycle — [structure.unresolvable] Cannot resolve structure: long_low: no_strike_in_tolerance (no match for offset_from (strike 7975.0 not listed in this expiration)); long_high: no_strike_in_tol…</td></tr>
+  <tr><td>10:30</td><td>batman_es_put_szagar_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>16617</td><td>1 cycle — [structure.unresolvable] Cannot resolve structure: long_low: no_strike_in_tolerance (no match for offset_from (strike 5950.0 not listed in this expiration)); long_high: no_strike_in_tol…</td></tr>
+  <tr><td>10:30</td><td>bwb_spx_put_1030_kaity_paper</td><td>kaity</td><td><span class="badge-ok">submitted</span></td><td>43736</td><td>SPX · OMS-F78FF640BE4B · TG-30063</td></tr>
+  <tr><td>10:30</td><td>ravish_short_put_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>12</td><td>1 cycle — [gate.enablement] bot disabled (flag=0)</td></tr>
+  <tr><td>10:30</td><td>idx_ic_45dte_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>29512</td><td>1 cycle — [structure.unresolvable] Cannot resolve structure: long_call: no_strike_in_tolerance (no match for offset_from (strike 7875.0 not listed in this expiration))</td></tr>
+  <tr><td>10:30</td><td>idx_ic_45dte_estwin_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>20155</td><td>6 cycles — [structure.unresolvable] Cannot resolve structure: long_call: no_strike_in_tolerance (no match for offset_from (strike 7950.0 not listed in this expiration))</td></tr>
+  <tr><td>10:30</td><td>idx_ic_45dte_volx_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>18278</td><td>6 cycles — [structure.unresolvable] Cannot resolve structure: long_call: no_strike_in_tolerance (no match for offset_from (strike 7950.0 not listed in this expiration))</td></tr>
+  <tr><td>10:30</td><td>sosnoff_put_ratio_1x2_es_paper</td><td>szagar</td><td><span class="badge-ok">submitted</span></td><td>68139</td><td>/ES · OMS-0448A6ADA4A8 · TG-30062</td></tr>
+  <tr><td>10:30</td><td>sosnoff_put_ratio_1x2_paper</td><td>szagar</td><td><span class="badge-ok">submitted</span></td><td>78825</td><td>SPX · OMS-CE6D2A105DCE · TG-30072</td></tr>
+  <tr><td>10:30</td><td>sosnoff_put_spread_paper</td><td>szagar</td><td><span class="badge-ok">submitted</span></td><td>84627</td><td>1 cycle(s) — submitted (exit/manage loop; order ids not on the run record)</td></tr>
+  <tr><td>10:30</td><td>taylor_put_ratio_90dte_es_paper</td><td>szagar</td><td><span class="badge-ok">submitted</span></td><td>67806</td><td>/ES · OMS-5982E0F36A7B · TG-30066</td></tr>
+  <tr><td>10:30</td><td>taylor_short_put_ctrl_es_paper</td><td>szagar</td><td><span class="badge-ok">submitted</span></td><td>68275</td><td>/ES · OMS-2349C5300612 · TG-30067</td></tr>
+  <tr><td>10:30</td><td>tp_0dte_put_spread_paper</td><td>szagar</td><td><span class="badge-ok">submitted</span></td><td>83522</td><td>1 cycle(s) — submitted (exit/manage loop; order ids not on the run record)</td></tr>
+  <tr><td>10:35</td><td>bwb_spx_put_1030_target_kaity_paper</td><td>kaity</td><td><span class="badge-skip">no_action</span></td><td>631</td><td>2 cycles — no action</td></tr>
+  <tr><td>10:35</td><td>sosnoff_jade_lizard_paper</td><td>szagar</td><td><span class="badge-ok">submitted</span></td><td>25787</td><td>SPX · OMS-B786135E02F4 · TG-30078</td></tr>
+  <tr><td>10:40</td><td>sosnoff_jade_lizard_target_paper</td><td>szagar</td><td><span class="badge-skip">no_action</span></td><td>640</td><td>64 cycles — no action</td></tr>
+  <tr><td>10:40</td><td>sosnoff_bwb_call_paper</td><td>szagar</td><td><span class="badge-ok">submitted</span></td><td>940</td><td>SPX · OMS-62482AD57E0E · TG-30081</td></tr>
+  <tr><td>10:45</td><td>smb_momo_qqq_v1</td><td>kaity</td><td><span class="badge-ok">submitted</span> ×2</td><td>20049</td><td>QQQ · OMS-B957B3332D2C · TG-30083; QQQ · OMS-8B213EEB02CD · TG-30186</td></tr>
+  <tr><td>10:45</td><td>smb_momo_v1</td><td>kaity</td><td><span class="badge-ok">submitted</span> ×2</td><td>20369</td><td>SPX · OMS-30E381F7F301 · TG-30085; SPX · OMS-5F118839F19B · TG-30185</td></tr>
+  <tr><td>10:45</td><td>sosnoff_bwb_call_target_paper</td><td>szagar</td><td><span class="badge-skip">no_action</span></td><td>544</td><td>63 cycles — no action</td></tr>
+  <tr><td>10:45</td><td>pmcc_itm_qqq_paper</td><td>tommyboy</td><td><span class="badge-skip">skipped</span></td><td>47</td><td>1 cycle — [entry.max_concurrent] 1 entry(s) still open for QQQ (max: 1)</td></tr>
+  <tr><td>10:45</td><td>fut_ic_45dte_paper</td><td>szagar</td><td><span class="badge-ok">submitted</span></td><td>46785</td><td>/ES · OMS-32F17CCCFCBE · TG-30087</td></tr>
+  <tr><td>10:45</td><td>fut_ic_45dte_volx_paper</td><td>szagar</td><td><span class="badge-ok">submitted</span></td><td>47045</td><td>/ES · OMS-8404D5BDE7FD · TG-30088</td></tr>
+  <tr><td>10:45</td><td>sosnoff_strangle_paper</td><td>szagar</td><td><span class="badge-ok">submitted</span></td><td>47258</td><td>SPX · OMS-2E6D41C03087 · TG-30089</td></tr>
+  <tr><td>10:46</td><td>smb_momo_trail</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>280</td><td>111 cycles — [exit.hold] All 1 entries above their trail floor — holding</td></tr>
+  <tr><td>10:46</td><td>smb_momo_qqq_trail</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>271</td><td>27 cycles — [exit.hold] All 1 entries above their trail floor — holding</td></tr>
+  <tr><td>10:50</td><td>fut_ic_45dte_volx_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>423</td><td>1 cycle — [exit.hold] All 1 entries held — no vol-convergence trigger met</td></tr>
+  <tr><td>10:50</td><td>smb_momo_qqq_v1</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>89</td><td>2 cycles — [entry.max_concurrent] 1 open entries at max_concurrent=1</td></tr>
+  <tr><td>10:50</td><td>smb_momo_v1</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>36</td><td>10 cycles — [entry.max_concurrent] 1 open entries at max_concurrent=1</td></tr>
+  <tr><td>10:50</td><td>tasty_roll_chain_mes_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>16218</td><td>1 cycle — [structure.unresolvable] Cannot resolve structure: short_put: no_greeks (no greeks delivered for candidates); short_call: no_greeks (no greeks delivered for candidates)</td></tr>
+  <tr><td>10:50</td><td>tasty_roll_chain_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>38</td><td>1 cycle — [entry.max_concurrent] 1 strangle(s) still open for SPX (max: 1)</td></tr>
+  <tr><td>10:55</td><td>fut_ic_45dte_volx_exit_paper</td><td>szagar</td><td><span class="badge-ok">submitted</span></td><td>25744</td><td>1 cycle(s) — submitted (exit/manage loop; order ids not on the run record)</td></tr>
+  <tr><td>11:00</td><td>fut_ic_45dte_volx_exit_paper</td><td>szagar</td><td><span class="badge-skip">no_action</span></td><td>453</td><td>1 cycles — no action</td></tr>
+  <tr><td>11:00</td><td>idx_ibfly_0dte_30w_ok_squid_paper</td><td>sydney</td><td><span class="badge-ok">submitted</span></td><td>48789</td><td>SPX · OMS-BE0D36C8FB44 · TG-30112</td></tr>
+  <tr><td>11:00</td><td>meic_squid_paper</td><td>sydney</td><td><span class="badge-ok">submitted</span> ×7</td><td>36716</td><td>SPX · OMS-24D6C68F8BD7 · TG-30115; SPX · OMS-18523FC53E7D · TG-30137; SPX · OMS-BFD3268A8A1F · TG-30157; SPX · OMS-6F83AAC64635 · TG-30161 … (+3 more)</td></tr>
+  <tr><td>11:00</td><td>meic_stop_squid_paper</td><td>sydney</td><td><span class="badge-ok">submitted</span> ×300</td><td>984</td><td>300 cycle(s) — submitted (exit/manage loop; order ids not on the run record)</td></tr>
+  <tr><td>11:00</td><td>meic_john_be_atlas_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>15462</td><td>3 cycles — [credit.below_min] Per-side credit below minimum 1.00: put=0.95, call=1.35</td></tr>
+  <tr><td>11:00</td><td>idx_ibfly_0dte_30w_ok_profit_exit_squid_paper</td><td>sydney</td><td><span class="badge-skip">skipped</span></td><td>31</td><td>36 cycles — [exit.no_entries] No open entries from &#x27;idx_ibfly_0dte_30w_ok_squid_paper&#x27;</td></tr>
+  <tr><td>11:00</td><td>meic_john_be_stop_atlas_paper</td><td>szagar</td><td><span class="badge-ok">submitted</span> ×269</td><td>744</td><td>269 cycle(s) — submitted (exit/manage loop; order ids not on the run record)</td></tr>
+  <tr><td>11:00</td><td>fut_ibfly_0dte_30w_ok_profit_exit_individual</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>20</td><td>150 cycles — [exit.no_entries] No open entries from &#x27;fut_ibfly_0dte_30w_ok_individual&#x27;</td></tr>
+  <tr><td>11:00</td><td>bwb_spx_put_kaity_paper</td><td>kaity</td><td><span class="badge-ok">submitted</span></td><td>51320</td><td>SPX · OMS-F23A13FD6783 · TG-30100</td></tr>
+  <tr><td>11:00</td><td>bwb_spx_put_mc1_kaity_paper</td><td>kaity</td><td><span class="badge-ok">submitted</span></td><td>51393</td><td>SPX · OMS-D6E80AC33FD4 · TG-30101</td></tr>
+  <tr><td>11:00</td><td>bwb_spx_put_mc2_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>4383</td><td>1 cycle — [credit.below_min] Net credit 1.55 below minimum 2.00</td></tr>
+  <tr><td>11:00</td><td>bwb_spx_put_pt50_kaity_paper</td><td>kaity</td><td><span class="badge-ok">submitted</span></td><td>50716</td><td>SPX · OMS-46C935603346 · TG-30102</td></tr>
+  <tr><td>11:00</td><td>idx_ibfly_0dte_30w_ok_profit_exit_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>17</td><td>36 cycles — [exit.no_entries] No open entries from &#x27;idx_ibfly_0dte_30w_ok_kaity_paper&#x27;</td></tr>
+  <tr><td>11:00</td><td>idx_ibfly_0dte_30w_ok_kaity_paper</td><td>kaity</td><td><span class="badge-ok">submitted</span></td><td>60125</td><td>SPX · OMS-659EFFB2358D · TG-30114</td></tr>
+  <tr><td>11:00</td><td>fut_ibfly_0dte_30w_ok_paper</td><td>szagar</td><td><span class="badge-ok">submitted</span></td><td>82899</td><td>/ES · OMS-664BDF54DEC4 · TG-30124</td></tr>
+  <tr><td>11:00</td><td>fut_ibfly_0dte_30w_ok_profit_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>25</td><td>36 cycles — [exit.no_entries] No open entries from &#x27;fut_ibfly_0dte_30w_ok_paper&#x27;</td></tr>
+  <tr><td>11:00</td><td>idx_ibfly_0dte_30w_ok_paper</td><td>szagar</td><td><span class="badge-ok">submitted</span></td><td>73041</td><td>SPX · OMS-1EBEF0367DD7 · TG-30118</td></tr>
+  <tr><td>11:00</td><td>idx_ibfly_0dte_30w_ok_profit_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>22</td><td>36 cycles — [exit.no_entries] No open entries from &#x27;idx_ibfly_0dte_30w_ok_paper&#x27;</td></tr>
+  <tr><td>11:00</td><td>meic_sl3_sniper_paper</td><td>kaity</td><td><span class="badge-ok">submitted</span> ×7</td><td>38238</td><td>SPX · OMS-4CB7EA0C2522 · TG-30120; SPX · OMS-08A4524316A3 · TG-30139; SPX · OMS-62F0937BF3F7 · TG-30159; SPX · OMS-F019D7CBB293 · TG-30167 … (+3 more)</td></tr>
+  <tr><td>11:00</td><td>meic_delta_wing_es_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>18977</td><td>6 cycles — [structure.unresolvable] Cannot resolve MEIC structure: long_put: no_greeks (greeks surface inconsistent with fresh futures_mark reference (delta-implied ATM 7255.0 vs futures_mark 7358…</td></tr>
+  <tr><td>11:00</td><td>meic_sl3_stop_sniper_paper</td><td>kaity</td><td><span class="badge-ok">submitted</span> ×300</td><td>738</td><td>300 cycle(s) — submitted (exit/manage loop; order ids not on the run record)</td></tr>
+  <tr><td>11:00</td><td>meic_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>17301</td><td>3 cycles — [credit.below_min] Per-side credit below minimum 1.00: put=0.92, call=1.30</td></tr>
+  <tr><td>11:00</td><td>meic_delta_wing_stop_paper</td><td>szagar</td><td><span class="badge-ok">submitted</span> ×207</td><td>1614</td><td>207 cycle(s) — submitted (exit/manage loop; order ids not on the run record)</td></tr>
+  <tr><td>11:00</td><td>meic_delta_wing_es_stop_paper</td><td>szagar</td><td><span class="badge-ok">submitted</span></td><td>313</td><td>1 cycle(s) — submitted (exit/manage loop; order ids not on the run record)</td></tr>
+  <tr><td>11:00</td><td>meic_sl3_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>12196</td><td>3 cycles — [credit.below_min] Per-side credit below minimum 1.00: put=0.92, call=1.30</td></tr>
+  <tr><td>11:00</td><td>meic_delta_wing_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>4648</td><td>2 cycles — [credit.below_min] Per-side credit below minimum 1.00: put=1.20, call=0.85</td></tr>
+  <tr><td>11:00</td><td>meic_sl3_stop_paper</td><td>szagar</td><td><span class="badge-ok">submitted</span> ×268</td><td>1097</td><td>268 cycle(s) — submitted (exit/manage loop; order ids not on the run record)</td></tr>
+  <tr><td>11:00</td><td>meic_stop_paper</td><td>szagar</td><td><span class="badge-ok">submitted</span> ×267</td><td>1623</td><td>267 cycle(s) — submitted (exit/manage loop; order ids not on the run record)</td></tr>
+  <tr><td>11:00</td><td>meic_tammy_50w_stop_paper</td><td>szagar</td><td><span class="badge-ok">submitted</span> ×268</td><td>1825</td><td>268 cycle(s) — submitted (exit/manage loop; order ids not on the run record)</td></tr>
+  <tr><td>11:00</td><td>meic_tammy_50w_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>39626</td><td>1 cycle — [credit.below_min] Per-side credit below minimum 1.00: put=0.85, call=1.40</td></tr>
+  <tr><td>11:00</td><td>meic_tammy_plus_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>20099</td><td>3 cycles — [credit.below_min] Per-side credit below minimum 1.00: put=0.92, call=1.30</td></tr>
+  <tr><td>11:00</td><td>meic_tammy_plus_stop_paper</td><td>szagar</td><td><span class="badge-ok">submitted</span> ×268</td><td>1511</td><td>268 cycle(s) — submitted (exit/manage loop; order ids not on the run record)</td></tr>
+  <tr><td>11:01</td><td>meic_john_be_stop_atlas_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>23</td><td>31 cycles — [exit.no_entries] No open entries from &#x27;meic_john_be_atlas_paper&#x27;</td></tr>
+  <tr><td>11:01</td><td>meic_delta_wing_stop_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>541</td><td>91 cycles — [exit.no_entries] No open MEIC sides to evaluate</td></tr>
+  <tr><td>11:01</td><td>meic_delta_wing_es_stop_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>21</td><td>299 cycles — [exit.no_entries] No open entries from &#x27;meic_delta_wing_es_paper&#x27;</td></tr>
+  <tr><td>11:01</td><td>meic_sl3_stop_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>470</td><td>31 cycles — [exit.no_entries] No open MEIC sides to evaluate</td></tr>
+  <tr><td>11:01</td><td>meic_stop_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>496</td><td>31 cycles — [exit.no_entries] No open MEIC sides to evaluate</td></tr>
+  <tr><td>11:01</td><td>meic_tammy_50w_stop_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>491</td><td>31 cycles — [exit.no_entries] No open MEIC sides to evaluate</td></tr>
+  <tr><td>11:01</td><td>meic_tammy_plus_stop_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>411</td><td>31 cycles — [exit.no_entries] No open MEIC sides to evaluate</td></tr>
+  <tr><td>11:02</td><td>idx_ibfly_0dte_30w_ok_profit_exit_squid_paper</td><td>sydney</td><td><span class="badge-skip">skipped</span></td><td>294</td><td>113 cycles — [exit.hold] No entries at profit target</td></tr>
+  <tr><td>11:02</td><td>idx_ibfly_0dte_30w_ok_profit_exit_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>321</td><td>113 cycles — [exit.hold] No entries at profit target</td></tr>
+  <tr><td>11:02</td><td>fut_ibfly_0dte_30w_ok_profit_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>450</td><td>113 cycles — [exit.hold] No entries at profit target</td></tr>
+  <tr><td>11:02</td><td>idx_ibfly_0dte_30w_ok_profit_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>444</td><td>113 cycles — [exit.hold] No entries at profit target</td></tr>
+  <tr><td>11:05</td><td>bwb_spx_put_pt50_target_kaity_paper</td><td>kaity</td><td><span class="badge-skip">no_action</span></td><td>12142</td><td>2 cycles — no action</td></tr>
+  <tr><td>11:05</td><td>bwb_spx_put_target_kaity_paper</td><td>kaity</td><td><span class="badge-skip">no_action</span></td><td>12188</td><td>2 cycles — no action</td></tr>
+  <tr><td>11:05</td><td>bwb_spx_put_mc1_target_kaity_paper</td><td>kaity</td><td><span class="badge-skip">no_action</span></td><td>12196</td><td>2 cycles — no action</td></tr>
+  <tr><td>11:14</td><td>smb_momo_trail</td><td>kaity</td><td><span class="badge-ok">submitted</span></td><td>10328</td><td>1 cycle(s) — submitted (exit/manage loop; order ids not on the run record)</td></tr>
+  <tr><td>11:16</td><td>smb_momo_trail</td><td>kaity</td><td><span class="badge-skip">no_action</span></td><td>267</td><td>1 cycles — no action</td></tr>
+  <tr><td>11:20</td><td>smb_momo_qqq_trail</td><td>kaity</td><td><span class="badge-ok">submitted</span> ×2</td><td>9745</td><td>2 cycle(s) — submitted (exit/manage loop; order ids not on the run record)</td></tr>
+  <tr><td>11:22</td><td>smb_momo_qqq_trail</td><td>kaity</td><td><span class="badge-skip">no_action</span></td><td>207</td><td>2 cycles — no action</td></tr>
+  <tr><td>11:30</td><td>meic_john_be_atlas_paper</td><td>szagar</td><td><span class="badge-ok">submitted</span> ×5</td><td>29349</td><td>SPX · OMS-F3ECE5550B6F · TG-30145; SPX · OMS-7F2CC022120C · TG-30163; SPX · OMS-105FE4E11ABC · TG-30193; SPX · OMS-C7672FF4F448 · TG-30236 … (+1 more)</td></tr>
+  <tr><td>11:30</td><td>meic_paper</td><td>szagar</td><td><span class="badge-ok">submitted</span> ×5</td><td>70471</td><td>SPX · OMS-C2D01076BDC7 · TG-30147; SPX · OMS-30B94D73F59C · TG-30164; SPX · OMS-C274A6755F94 · TG-30199; SPX · OMS-E5F7A12F63E2 · TG-30239 … (+1 more)</td></tr>
+  <tr><td>11:30</td><td>meic_delta_wing_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>19577</td><td>2 cycles — [structure.unresolvable] Cannot resolve MEIC structure: long_put: no_greeks (greeks surface inconsistent with fresh parity_forward reference (delta-implied ATM 7345.0 vs parity_forward …</td></tr>
+  <tr><td>11:30</td><td>bwb_spx_put_1130_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>18510</td><td>1 cycle — [structure.unresolvable] Cannot resolve structure: short_body: no_greeks (greeks surface inconsistent with fresh parity_forward reference (delta-implied ATM 7340.0 vs parity_forward 732…</td></tr>
+  <tr><td>11:30</td><td>meic_sl3_paper</td><td>szagar</td><td><span class="badge-ok">submitted</span> ×5</td><td>55910</td><td>SPX · OMS-CBF400AA3C5A · TG-30141; SPX · OMS-DC4F868B9820 · TG-30168; SPX · OMS-AFC36CAE3829 · TG-30197; SPX · OMS-366E528D3077 · TG-30238 … (+1 more)</td></tr>
+  <tr><td>11:30</td><td>meic_tammy_50w_paper</td><td>szagar</td><td><span class="badge-ok">submitted</span> ×7</td><td>64131</td><td>SPX · OMS-0799430A9CBB · TG-30149; SPX · OMS-22AF44AD2E89 · TG-30153; SPX · OMS-4F2679852AD1 · TG-30170; SPX · OMS-76A240292CC8 · TG-30209 … (+3 more)</td></tr>
+  <tr><td>11:30</td><td>meic_tammy_plus_paper</td><td>szagar</td><td><span class="badge-ok">submitted</span> ×5</td><td>71551</td><td>SPX · OMS-6B63762BB370 · TG-30151; SPX · OMS-DACAB8FCB9B2 · TG-30166; SPX · OMS-997BD4905975 · TG-30198; SPX · OMS-8EF73F052DF1 · TG-30240 … (+1 more)</td></tr>
+  <tr><td>11:45</td><td>fut_ic_45dte_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>35</td><td>5 cycles — [entry.duplicate_day] Already entered /ES today</td></tr>
+  <tr><td>11:45</td><td>fut_ic_45dte_volx_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>35</td><td>5 cycles — [entry.duplicate_day] Already entered /ES today</td></tr>
+  <tr><td>12:30</td><td>meic_delta_wing_paper</td><td>szagar</td><td><span class="badge-ok">submitted</span> ×4</td><td>63627</td><td>SPX · OMS-D138BABD2729 · TG-30172; SPX · OMS-E767180357DD · TG-30218; SPX · OMS-66B83F6ED41C · TG-30242; SPX · OMS-25E582DBF6D6 · TG-30258</td></tr>
+  <tr><td>13:30</td><td>meic_delta_wing_es_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>9719</td><td>2 cycles — [structure.inverted] Delta wing at/inside the call short (width -20.0): the 0.04Δ long is not further OTM than the premium-selected short</td></tr>
+  <tr><td>13:45</td><td>dbl_cal_fut_ext_paper</td><td>szagar</td><td><span class="badge-ok">submitted</span></td><td>36984</td><td>/ES · OMS-267AB7537702 · TG-30222</td></tr>
+  <tr><td>13:45</td><td>dbl_cal_etf_ext_kaity_paper</td><td>kaity</td><td><span class="badge-ok">submitted</span></td><td>52662</td><td>QQQ · OMS-B6894652357B · TG-30224</td></tr>
+  <tr><td>13:45</td><td>dbl_cal_etf_kaity_paper</td><td>kaity</td><td><span class="badge-ok">submitted</span></td><td>55867</td><td>QQQ · OMS-559157E022DC · TG-30226</td></tr>
+  <tr><td>13:45</td><td>dbl_cal_idx_ext_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>32</td><td>1 cycle — [entry.max_concurrent] 1 entry(s) still open for SPX (max: 1)</td></tr>
+  <tr><td>13:45</td><td>dbl_cal_idx_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>31</td><td>1 cycle — [entry.max_concurrent] 1 entry(s) still open for SPX (max: 1)</td></tr>
+  <tr><td>13:45</td><td>dbl_diag_etf_kaity_paper</td><td>kaity</td><td><span class="badge-ok">submitted</span></td><td>57701</td><td>QQQ · OMS-5FB124E55D30 · TG-30228</td></tr>
+  <tr><td>13:45</td><td>itm_diag_etf_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>35</td><td>1 cycle — [entry.max_concurrent] 1 entry(s) still open for QQQ (max: 1)</td></tr>
+  <tr><td>13:50</td><td>dbl_cal_fut_ext_stop_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>1010</td><td>25 cycles — [exit.hold] All 1 entries above the stop threshold</td></tr>
+  <tr><td>13:50</td><td>dbl_cal_fut_ext_target_paper</td><td>szagar</td><td><span class="badge-skip">no_action</span></td><td>1175</td><td>25 cycles — no action</td></tr>
+  <tr><td>13:50</td><td>dbl_cal_etf_ext_stop_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>511</td><td>26 cycles — [exit.hold] All 1 entries above the stop threshold</td></tr>
+  <tr><td>13:50</td><td>dbl_cal_etf_stop_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>588</td><td>26 cycles — [exit.hold] All 1 entries above the stop threshold</td></tr>
+  <tr><td>13:50</td><td>dbl_diag_etf_stop_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>549</td><td>26 cycles — [exit.hold] All 1 entries above the stop threshold</td></tr>
+  <tr><td>13:50</td><td>dbl_diag_etf_target_kaity_paper</td><td>kaity</td><td><span class="badge-skip">no_action</span></td><td>581</td><td>26 cycles — no action</td></tr>
+  <tr><td>13:50</td><td>dbl_cal_etf_target_kaity_paper</td><td>kaity</td><td><span class="badge-skip">no_action</span></td><td>540</td><td>26 cycles — no action</td></tr>
+  <tr><td>14:00</td><td>ibfly_0dte_profit_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>16</td><td>17 cycles — [exit.no_entries] No open entries from &#x27;ibfly_0dte_30w_paper&#x27;</td></tr>
+  <tr><td>14:05</td><td>smb_momo_qqq_v1</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>54</td><td>9 cycles — [entry.max_daily] 2 entries today at max_daily_entries=2</td></tr>
+  <tr><td>14:10</td><td>idx_ic_45dte_5w</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>5</td><td>1 cycle — [gate.enablement] bot disabled (flag_undefined role=entry fallback=disabled)</td></tr>
+  <tr><td>14:30</td><td>meic_squid_paper</td><td>sydney</td><td><span class="badge-skip">skipped</span></td><td>60</td><td>1 cycle — [entry.max_daily] Daily entry cap reached for SPX (7/7)</td></tr>
+  <tr><td>14:30</td><td>meic_sl3_sniper_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>31</td><td>1 cycle — [entry.max_daily] Daily entry cap reached for SPX (7/7)</td></tr>
+  <tr><td>14:32</td><td>ibfly_0dte_30w_paper</td><td>szagar</td><td><span class="badge-ok">submitted</span></td><td>32898</td><td>/ES · OMS-178FF4FE4DAD · TG-30284</td></tr>
+  <tr><td>14:34</td><td>ibfly_0dte_profit_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>472</td><td>13 cycles — [exit.hold] No entries at profit target</td></tr>
+  <tr><td>14:35</td><td>ibfly_0dte_30w_resting_target_paper</td><td>szagar</td><td><span class="badge-skip">no_action</span></td><td>504</td><td>12 cycles — no action</td></tr>
+  <tr><td>14:40</td><td>ic_16d_5w_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>18263</td><td>1 cycle — [structure.unresolvable] Cannot resolve structure: long_put: no_strike_in_tolerance (no match for offset_from (strike 6695.0 not listed in this expiration)); long_call: no_strike_in_tol…</td></tr>
+  <tr><td>14:48</td><td>idx_ibfly_0dte_30w_ok_profit_exit_squid_paper</td><td>sydney</td><td><span class="badge-ok">submitted</span></td><td>23262</td><td>1 cycle(s) — submitted (exit/manage loop; order ids not on the run record)</td></tr>
+  <tr><td>14:48</td><td>idx_ibfly_0dte_30w_ok_profit_exit_kaity_paper</td><td>kaity</td><td><span class="badge-ok">submitted</span></td><td>28861</td><td>1 cycle(s) — submitted (exit/manage loop; order ids not on the run record)</td></tr>
+  <tr><td>14:48</td><td>fut_ibfly_0dte_30w_ok_profit_exit_paper</td><td>szagar</td><td><span class="badge-ok">submitted</span></td><td>40444</td><td>1 cycle(s) — submitted (exit/manage loop; order ids not on the run record)</td></tr>
+  <tr><td>14:48</td><td>idx_ibfly_0dte_30w_ok_profit_exit_paper</td><td>szagar</td><td><span class="badge-ok">submitted</span></td><td>507</td><td>1 cycle(s) — submitted (exit/manage loop; order ids not on the run record)</td></tr>
+  <tr><td>15:00</td><td>spx_call_cal_7dte_wed_expiry_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>25</td><td>11 cycles — [exit.no_entries] No open entries from &#x27;spx_call_cal_7dte_wed_kaity_paper&#x27;</td></tr>
+  <tr><td>15:00</td><td>spx_call_cal_7dte_fri_ts_expiry_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>18</td><td>11 cycles — [exit.no_entries] No open entries from &#x27;spx_call_cal_7dte_fri_ts_kaity_paper&#x27;</td></tr>
+  <tr><td>15:00</td><td>spx_call_cal_7dte_wed_ts_expiry_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>27</td><td>11 cycles — [exit.no_entries] No open entries from &#x27;spx_call_cal_7dte_wed_ts_kaity_paper&#x27;</td></tr>
+  <tr><td>15:30</td><td>disc_dbl_diag_qqq_expiry</td><td>tommyboy</td><td><span class="badge-skip">skipped</span></td><td>104</td><td>11 cycles — [exit.no_entries] No open entries from &#x27;disc_dbl_diag_qqq&#x27;</td></tr>
+  <tr><td>15:30</td><td>dbl_cal_etf_expiry_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>329</td><td>11 cycles — [exit.hold] All 1 entries above DTE threshold (0)</td></tr>
+  <tr><td>15:30</td><td>dbl_cal_etf_ext_expiry_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>312</td><td>11 cycles — [exit.hold] All 1 entries above DTE threshold (0)</td></tr>
+  <tr><td>15:30</td><td>dbl_cal_etf_ext_expiry_kaity_paper_weekly</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>421</td><td>11 cycles — [exit.hold] All 1 entries above DTE threshold (0)</td></tr>
+  <tr><td>15:30</td><td>dbl_cal_etf_expiry_kaity_paper_weekly</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>414</td><td>11 cycles — [exit.hold] All 1 entries above DTE threshold (0)</td></tr>
+  <tr><td>15:30</td><td>dbl_cal_idx_ext_expiry_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>349</td><td>11 cycles — [exit.hold] All 1 entries above DTE threshold (0)</td></tr>
+  <tr><td>15:30</td><td>dbl_cal_idx_expiry_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>396</td><td>11 cycles — [exit.hold] All 1 entries above DTE threshold (0)</td></tr>
+  <tr><td>15:30</td><td>dbl_diag_etf_expiry_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>395</td><td>11 cycles — [exit.hold] All 1 entries above DTE threshold (0)</td></tr>
+  <tr><td>15:30</td><td>itm_diag_etf_expiry_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>322</td><td>11 cycles — [exit.hold] All 1 entries above DTE threshold (0)</td></tr>
+  <tr><td>15:30</td><td>disc_dbl_cal_es_expiry</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>199</td><td>22 cycles — [exit.no_entries] No open entries from &#x27;disc_dbl_cal_es&#x27;</td></tr>
+  <tr><td>15:30</td><td>dbl_cal_fut_expiry_individual</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>23</td><td>11 cycles — [exit.no_entries] No open entries from &#x27;dbl_cal_fut_individual&#x27;</td></tr>
+  <tr><td>15:30</td><td>disc_ibfly_es_eod</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>16</td><td>22 cycles — [exit.no_entries] No open entries from &#x27;disc_ibfly_es&#x27;</td></tr>
+  <tr><td>15:30</td><td>disc_iron_man_es_eod</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>427</td><td>11 cycles — [exit.hold] 1 entries held (bracket_release_blocked x1)</td></tr>
+  <tr><td>15:30</td><td>disc_iron_man_es_eod</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>226</td><td>11 cycles — [exit.no_entries] No open entries from &#x27;disc_iron_man_es&#x27;</td></tr>
+  <tr><td>15:30</td><td>fut_ibfly_0dte_30w_ok_eod_exit_individual</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>19</td><td>11 cycles — [exit.no_entries] No open entries from &#x27;fut_ibfly_0dte_30w_ok_individual&#x27;</td></tr>
+  <tr><td>15:30</td><td>ic_16d_50w_expiry_exit</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>248</td><td>11 cycles — [exit.no_entries] No open entries from &#x27;ic_16d_50w&#x27;</td></tr>
+  <tr><td>15:30</td><td>batman_es_call_eod_szagar_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>15</td><td>11 cycles — [exit.no_entries] No open entries from &#x27;batman_es_call_szagar_paper&#x27;</td></tr>
+  <tr><td>15:30</td><td>batman_es_put_eod_szagar_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>14</td><td>11 cycles — [exit.no_entries] No open entries from &#x27;batman_es_put_szagar_paper&#x27;</td></tr>
+  <tr><td>15:30</td><td>dbl_cal_fut_ext_expiry_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>493</td><td>11 cycles — [exit.hold] All 1 entries above DTE threshold (0)</td></tr>
+  <tr><td>15:30</td><td>disc_dbl_cal_qqq_expiry</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>270</td><td>11 cycles — [exit.no_entries] No open entries from &#x27;disc_dbl_cal_qqq&#x27;</td></tr>
+  <tr><td>15:30</td><td>disc_dbl_cal_spx_expiry</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>333</td><td>11 cycles — [exit.no_entries] No open entries from &#x27;disc_dbl_cal_spx&#x27;</td></tr>
+  <tr><td>15:30</td><td>disc_dbl_diag_qqq_expiry</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>331</td><td>11 cycles — [exit.no_entries] No open entries from &#x27;disc_dbl_diag_qqq&#x27;</td></tr>
+  <tr><td>15:30</td><td>fut_ic_45dte_expiry_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>434</td><td>11 cycles — [exit.hold] All 3 entries expire after today — nothing to close</td></tr>
+  <tr><td>15:30</td><td>fut_ibfly_0dte_30w_ok_eod_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>14</td><td>11 cycles — [exit.no_entries] No open entries from &#x27;fut_ibfly_0dte_30w_ok_paper&#x27;</td></tr>
+  <tr><td>15:30</td><td>fut_ic_45dte_volx_expiry_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>13</td><td>11 cycles — [exit.no_entries] No open entries from &#x27;fut_ic_45dte_volx_paper&#x27;</td></tr>
+  <tr><td>15:30</td><td>ibfly_0dte_eod_exit_paper</td><td>szagar</td><td><span class="badge-ok">submitted</span></td><td>26676</td><td>1 cycle(s) — submitted (exit/manage loop; order ids not on the run record)</td></tr>
+  <tr><td>15:30</td><td>meic_delta_wing_es_eod_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>13</td><td>11 cycles — [exit.no_entries] No open entries from &#x27;meic_delta_wing_es_paper&#x27;</td></tr>
+  <tr><td>15:30</td><td>sosnoff_put_ratio_1x2_es_expiry_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>470</td><td>11 cycles — [exit.hold] All 3 entries expire after today — nothing to close</td></tr>
+  <tr><td>15:30</td><td>tasty_roll_chain_mes_expiry_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>260</td><td>11 cycles — [exit.no_entries] No open entries from &#x27;tasty_roll_chain_mes_paper&#x27;</td></tr>
+  <tr><td>15:30</td><td>taylor_put_ratio_90dte_es_expiry_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>404</td><td>11 cycles — [exit.hold] All 2 entries expire after today — nothing to close</td></tr>
+  <tr><td>15:30</td><td>taylor_short_put_ctrl_es_expiry_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>329</td><td>11 cycles — [exit.hold] All 2 entries expire after today — nothing to close</td></tr>
+  <tr><td>15:30</td><td>vixdyn_ps_fixed_es_expiry_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>13</td><td>11 cycles — [exit.no_entries] No open entries from &#x27;vixdyn_ps_fixed_es_paper&#x27;</td></tr>
+  <tr><td>15:30</td><td>vixdyn_ps_lowvol_es_expiry_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>14</td><td>11 cycles — [exit.no_entries] No open entries from &#x27;vixdyn_ps_lowvol_es_paper&#x27;</td></tr>
+  <tr><td>15:30</td><td>vixdyn_ps_highvol_es_expiry_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>16</td><td>11 cycles — [exit.no_entries] No open entries from &#x27;vixdyn_ps_highvol_es_paper&#x27;</td></tr>
+  <tr><td>15:30</td><td>vixdyn_ps_midvol_es_expiry_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>14</td><td>11 cycles — [exit.no_entries] No open entries from &#x27;vixdyn_ps_midvol_es_paper&#x27;</td></tr>
+  <tr><td>15:31</td><td>ibfly_0dte_eod_exit_paper</td><td>szagar</td><td><span class="badge-skip">no_action</span></td><td>243</td><td>1 cycles — no action</td></tr>
+  <tr><td>15:32</td><td>ibfly_0dte_eod_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>12</td><td>9 cycles — [exit.no_entries] No open entries from &#x27;ibfly_0dte_30w_paper&#x27;</td></tr>
+  <tr><td>15:40</td><td>disc_bull_call_expiry</td><td>tommyboy</td><td><span class="badge-skip">skipped</span></td><td>141</td><td>11 cycles — [exit.no_entries] No open entries from &#x27;disc_bull_call&#x27;</td></tr>
+  <tr><td>15:40</td><td>disc_put_spread_expiry</td><td>tommyboy</td><td><span class="badge-skip">skipped</span></td><td>95</td><td>11 cycles — [exit.no_entries] No open entries from &#x27;disc_put_spread&#x27;</td></tr>
+  <tr><td>15:40</td><td>disc_short_put_expiry</td><td>tommyboy</td><td><span class="badge-skip">skipped</span></td><td>117</td><td>11 cycles — [exit.no_entries] No open entries from &#x27;disc_short_put&#x27;</td></tr>
+  <tr><td>15:40</td><td>disc_put_spread_expiry</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>220</td><td>11 cycles — [exit.no_entries] No open entries from &#x27;disc_put_spread&#x27;</td></tr>
+  <tr><td>15:40</td><td>disc_short_put_expiry</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>406</td><td>11 cycles — [exit.no_entries] No open entries from &#x27;disc_short_put&#x27;</td></tr>
+  <tr><td>15:45</td><td>disc_bwb_put_spx_eod</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>893</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;disc_bwb_put_spx&#x27;</td></tr>
+  <tr><td>15:45</td><td>iron_man_eod_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>20</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;iron_man_kaity_paper&#x27;</td></tr>
+  <tr><td>15:45</td><td>disc_iron_man_spx_eod</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>954</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;disc_iron_man_spx&#x27;</td></tr>
+  <tr><td>15:45</td><td>disc_batman_spx_call_eod</td><td>tommyboy</td><td><span class="badge-skip">skipped</span></td><td>311</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;disc_batman_spx_call&#x27;</td></tr>
+  <tr><td>15:45</td><td>disc_batman_spx_put_eod</td><td>tommyboy</td><td><span class="badge-skip">skipped</span></td><td>366</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;disc_batman_spx_put&#x27;</td></tr>
+  <tr><td>15:45</td><td>earnings_bear_call_entry_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>28</td><td>1 cycle — [watchlist.empty] Watchlist &#x27;earnings_play&#x27; is empty</td></tr>
+  <tr><td>15:45</td><td>earnings_bull_put_entry_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>25</td><td>1 cycle — [watchlist.empty] Watchlist &#x27;earnings_play&#x27; is empty</td></tr>
+  <tr><td>15:45</td><td>disc_lotto_fly_spx_eod</td><td>tommyboy</td><td><span class="badge-skip">skipped</span></td><td>264</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;disc_lotto_fly_spx&#x27;</td></tr>
+  <tr><td>15:45</td><td>earnings_ic_entry_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>15</td><td>1 cycle — [watchlist.empty] Watchlist &#x27;earnings_play&#x27; is empty</td></tr>
+  <tr><td>15:45</td><td>disc_sniper_spx_eod</td><td>tommyboy</td><td><span class="badge-skip">skipped</span></td><td>282</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;disc_sniper_spx&#x27;</td></tr>
+  <tr><td>15:45</td><td>bwb_rsi_put_eod_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>1052</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;bwb_rsi_put_kaity_paper&#x27;</td></tr>
+  <tr><td>15:45</td><td>smb_momo_eod</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>541</td><td>1 cycle — [exit.hold] 1 entries held (positions_absent x1)</td></tr>
+  <tr><td>15:45</td><td>smb_momo_qqq_atr_eod</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>12</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;smb_momo_qqq_atr_v1&#x27;</td></tr>
+  <tr><td>15:45</td><td>smb_momo_qqq_eod</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>23</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;smb_momo_qqq_v1&#x27;</td></tr>
+  <tr><td>15:45</td><td>sniper_ic_eod</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>16</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;sniper_ic&#x27;</td></tr>
+  <tr><td>15:45</td><td>bwb_spx_put_1030_eod_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>20</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;bwb_spx_put_1030_kaity_paper&#x27;</td></tr>
+  <tr><td>15:45</td><td>sniper_tv_eod</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>765</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;sniper_tv&#x27;</td></tr>
+  <tr><td>15:45</td><td>batman_spx_call_eod_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>16</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;batman_spx_call_kaity_paper&#x27;</td></tr>
+  <tr><td>15:45</td><td>bwb_spx_put_eod_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>13</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;bwb_spx_put_kaity_paper&#x27;</td></tr>
+  <tr><td>15:45</td><td>neglected_strangle_entry_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>17</td><td>1 cycle — [watchlist.empty] Watchlist &#x27;neglected_play&#x27; is empty</td></tr>
+  <tr><td>15:45</td><td>smb_momo_atr_eod</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>16</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;smb_momo_atr_v1&#x27;</td></tr>
+  <tr><td>15:45</td><td>bwb_rsi_call_eod_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>300</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;bwb_rsi_call_kaity_paper&#x27;</td></tr>
+  <tr><td>15:45</td><td>sniper_ir_eod</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>105</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;sniper_ir&#x27;</td></tr>
+  <tr><td>15:45</td><td>bwb_spx_put_1000_eod_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>19</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;bwb_spx_put_1000_kaity_paper&#x27;</td></tr>
+  <tr><td>15:45</td><td>bwb_spx_put_1130_eod_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>12</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;bwb_spx_put_1130_kaity_paper&#x27;</td></tr>
+  <tr><td>15:45</td><td>batman_spx_put_eod_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>14</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;batman_spx_put_kaity_paper&#x27;</td></tr>
+  <tr><td>15:45</td><td>bwb_spx_put_mc2_eod_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>23</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;bwb_spx_put_mc2_kaity_paper&#x27;</td></tr>
+  <tr><td>15:45</td><td>atlas_breakout_entry</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>101</td><td>1 cycle — [watchlist.empty] Watchlist &#x27;earnings_breakout&#x27; is empty</td></tr>
+  <tr><td>15:45</td><td>atlas_bear_call_strict_entry</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>16</td><td>1 cycle — [watchlist.empty] Watchlist &#x27;earnings_play&#x27; is empty</td></tr>
+  <tr><td>15:45</td><td>atlas_bull_put_strict_entry</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>129</td><td>1 cycle — [watchlist.empty] Watchlist &#x27;earnings_play&#x27; is empty</td></tr>
+  <tr><td>15:45</td><td>atlas_ic_calibrated_entry</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>118</td><td>1 cycle — [watchlist.empty] Watchlist &#x27;earnings_play&#x27; is empty</td></tr>
+  <tr><td>15:45</td><td>atlas_ic_strict_entry</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>16</td><td>1 cycle — [watchlist.empty] Watchlist &#x27;earnings_play&#x27; is empty</td></tr>
+  <tr><td>15:45</td><td>disc_batman_spx_call_eod</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>835</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;disc_batman_spx_call&#x27;</td></tr>
+  <tr><td>15:45</td><td>disc_batman_spx_put_eod</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>1116</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;disc_batman_spx_put&#x27;</td></tr>
+  <tr><td>15:45</td><td>bwb_spx_put_mc1_eod_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>13</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;bwb_spx_put_mc1_kaity_paper&#x27;</td></tr>
+  <tr><td>15:45</td><td>bwb_spx_put_pt50_eod_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>15</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;bwb_spx_put_pt50_kaity_paper&#x27;</td></tr>
+  <tr><td>15:50</td><td>fut_ic_45dte_profit_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>1108</td><td>1 cycle — [exit.submit_failed] 1 exit order(s) rejected — TG-29866: Unusable book for fill: ./ESH7 EW1G7 270205P6300: spread too wide for a fill (bid 22.0 / ask 41.75, 62.0% of mid, ceiling 5…</td></tr>
+  <tr><td>15:50</td><td>vixdyn_ps_fixed_dte1_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>811</td><td>1 cycle — [exit.hold] All 1 entries above 1 DTE or safely out of the money</td></tr>
+  <tr><td>15:50</td><td>vixdyn_ps_fixed_es_vix_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>17</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;vixdyn_ps_fixed_es_paper&#x27;</td></tr>
+  <tr><td>15:50</td><td>vixdyn_ps_fixed_es_dte1_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>26</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;vixdyn_ps_fixed_es_paper&#x27;</td></tr>
+  <tr><td>15:50</td><td>vixdyn_ps_fixed_vix_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>644</td><td>1 cycle — [exit.hold] All 1 entries within 45% of their entry-day VIX</td></tr>
+  <tr><td>15:50</td><td>vixdyn_ps_highvol_es_dte2_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>14</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;vixdyn_ps_highvol_es_paper&#x27;</td></tr>
+  <tr><td>15:50</td><td>vixdyn_ps_lowvol_dte1_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>12</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;vixdyn_ps_lowvol_paper&#x27;</td></tr>
+  <tr><td>15:50</td><td>vixdyn_ps_highvol_dte2_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>16</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;vixdyn_ps_highvol_paper&#x27;</td></tr>
+  <tr><td>15:50</td><td>vixdyn_ps_lowvol_es_dte1_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>37</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;vixdyn_ps_lowvol_es_paper&#x27;</td></tr>
+  <tr><td>15:50</td><td>vixdyn_ps_lowvol_vix_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>17</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;vixdyn_ps_lowvol_paper&#x27;</td></tr>
+  <tr><td>15:50</td><td>vixdyn_ps_lowvol_es_vix_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>10</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;vixdyn_ps_lowvol_es_paper&#x27;</td></tr>
+  <tr><td>15:50</td><td>vixdyn_ps_midvol_dte1_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>11</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;vixdyn_ps_midvol_paper&#x27;</td></tr>
+  <tr><td>15:50</td><td>vixdyn_ps_midvol_es_vix_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>16</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;vixdyn_ps_midvol_es_paper&#x27;</td></tr>
+  <tr><td>15:50</td><td>vixdyn_ps_midvol_es_dte1_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>19</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;vixdyn_ps_midvol_es_paper&#x27;</td></tr>
+  <tr><td>15:50</td><td>vixdyn_ps_midvol_vix_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>16</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;vixdyn_ps_midvol_paper&#x27;</td></tr>
+  <tr><td>15:50</td><td>tom_eod_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>277</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;tom_call_spread_entry_paper&#x27;</td></tr>
+  <tr><td>15:55</td><td>idx_ibfly_0dte_30w_ok_eod_exit_squid_paper</td><td>sydney</td><td><span class="badge-skip">skipped</span></td><td>25</td><td>5 cycles — [exit.no_entries] No open entries from &#x27;idx_ibfly_0dte_30w_ok_squid_paper&#x27;</td></tr>
+  <tr><td>15:55</td><td>meic_eod_squid_paper</td><td>sydney</td><td><span class="badge-ok">submitted</span></td><td>396140</td><td>1 cycle(s) — submitted (exit/manage loop; order ids not on the run record)</td></tr>
+  <tr><td>15:55</td><td>ic_0dte_em_eod_exit_paper</td><td>sydney</td><td><span class="badge-skip">skipped</span></td><td>83</td><td>5 cycles — [exit.no_entries] No open entries from &#x27;ic_0dte_em_paper&#x27;</td></tr>
+  <tr><td>15:55</td><td>meic_john_be_eod_atlas_paper</td><td>szagar</td><td><span class="badge-ok">submitted</span> ×2</td><td>73688</td><td>2 cycle(s) — submitted (exit/manage loop; order ids not on the run record)</td></tr>
+  <tr><td>15:55</td><td>disc_ibfly_spx_eod</td><td>tommyboy</td><td><span class="badge-skip">skipped</span></td><td>20</td><td>5 cycles — [exit.no_entries] No open entries from &#x27;disc_ibfly_spx&#x27;</td></tr>
+  <tr><td>15:55</td><td>meic_delta_wing_eod_paper</td><td>szagar</td><td><span class="badge-ok">submitted</span></td><td>396452</td><td>1 cycle(s) — submitted (exit/manage loop; order ids not on the run record)</td></tr>
+  <tr><td>15:55</td><td>dbl_cal_fut_ext_stop_paper</td><td>szagar</td><td><span class="badge-skip">no_action</span></td><td>604</td><td>1 cycles — no action</td></tr>
+  <tr><td>15:55</td><td>meic_eod_paper</td><td>szagar</td><td><span class="badge-ok">submitted</span></td><td>461094</td><td>1 cycle(s) — submitted (exit/manage loop; order ids not on the run record)</td></tr>
+  <tr><td>15:55</td><td>meic_sl3_eod_paper</td><td>szagar</td><td><span class="badge-ok">submitted</span></td><td>461132</td><td>1 cycle(s) — submitted (exit/manage loop; order ids not on the run record)</td></tr>
+  <tr><td>15:55</td><td>meic_tammy_50w_eod_paper</td><td>szagar</td><td><span class="badge-ok">submitted</span></td><td>464179</td><td>1 cycle(s) — submitted (exit/manage loop; order ids not on the run record)</td></tr>
+  <tr><td>15:55</td><td>meic_eod</td><td>tommyboy</td><td><span class="badge-skip">skipped</span></td><td>19</td><td>5 cycles — [exit.no_entries] No open entries from &#x27;meic&#x27;</td></tr>
+  <tr><td>15:55</td><td>idx_ibfly_0dte_30w_ok_eod_exit_kaity_paper</td><td>kaity</td><td><span class="badge-skip">skipped</span></td><td>17</td><td>5 cycles — [exit.no_entries] No open entries from &#x27;idx_ibfly_0dte_30w_ok_kaity_paper&#x27;</td></tr>
+  <tr><td>15:55</td><td>vixdyn_ps_fixed_expiry_exit_paper</td><td>szagar</td><td><span class="badge-err">error</span></td><td>31305</td><td>AioRpcError: &lt;AioRpcError of RPC that terminated with: status = StatusCode.INTERNAL details = &quot;Internal error: TimeoutEr…</td></tr>
+  <tr><td>15:55</td><td>tp_0dte_put_spread_eod_exit_paper</td><td>szagar</td><td><span class="badge-ok">submitted</span></td><td>113569</td><td>1 cycle(s) — submitted (exit/manage loop; order ids not on the run record)</td></tr>
+  <tr><td>15:55</td><td>vixdyn_ps_midvol_expiry_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>16</td><td>5 cycles — [exit.no_entries] No open entries from &#x27;vixdyn_ps_midvol_paper&#x27;</td></tr>
+  <tr><td>15:55</td><td>vixdyn_ps_lowvol_expiry_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>16</td><td>5 cycles — [exit.no_entries] No open entries from &#x27;vixdyn_ps_lowvol_paper&#x27;</td></tr>
+  <tr><td>15:55</td><td>systest_meic_eod_kaity</td><td>kaity</td><td><span class="badge-ok">submitted</span></td><td>467436</td><td>1 cycle(s) — submitted (exit/manage loop; order ids not on the run record)</td></tr>
+  <tr><td>15:55</td><td>meic_sl3_eod_sniper_paper</td><td>kaity</td><td><span class="badge-ok">submitted</span></td><td>377770</td><td>1 cycle(s) — submitted (exit/manage loop; order ids not on the run record)</td></tr>
+  <tr><td>15:55</td><td>meic_tammy_plus_eod_paper</td><td>szagar</td><td><span class="badge-ok">submitted</span></td><td>459651</td><td>1 cycle(s) — submitted (exit/manage loop; order ids not on the run record)</td></tr>
+  <tr><td>15:55</td><td>disc_ibfly_spx_eod</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>188</td><td>5 cycles — [exit.no_entries] No open entries from &#x27;disc_ibfly_spx&#x27;</td></tr>
+  <tr><td>15:55</td><td>vixdyn_ps_highvol_expiry_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>17</td><td>5 cycles — [exit.no_entries] No open entries from &#x27;vixdyn_ps_highvol_paper&#x27;</td></tr>
+  <tr><td>15:55</td><td>ic_0dte_em_bwb_defense_eod_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>188</td><td>5 cycles — [exit.no_entries] No open entries from &#x27;ic_0dte_em_bwb_defense_paper&#x27;</td></tr>
+  <tr><td>15:55</td><td>ic_0dte_em_eod_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>182</td><td>5 cycles — [exit.no_entries] No open entries from &#x27;ic_0dte_em_paper&#x27;</td></tr>
+  <tr><td>15:55</td><td>idx_ibfly_0dte_30w_ok_eod_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>13</td><td>5 cycles — [exit.no_entries] No open entries from &#x27;idx_ibfly_0dte_30w_ok_paper&#x27;</td></tr>
+  <tr><td>15:55</td><td>jade_lizard_0dte_atm_eod_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>16</td><td>5 cycles — [exit.no_entries] No open entries from &#x27;jade_lizard_0dte_atm_paper&#x27;</td></tr>
+  <tr><td>15:56</td><td>vixdyn_ps_fixed_expiry_exit_paper</td><td>szagar</td><td><span class="badge-ok">submitted</span></td><td>110810</td><td>1 cycle(s) — submitted (exit/manage loop; order ids not on the run record)</td></tr>
+  <tr><td>15:57</td><td>tp_0dte_put_spread_eod_exit_paper</td><td>szagar</td><td><span class="badge-skip">no_action</span></td><td>178</td><td>1 cycles — no action</td></tr>
+  <tr><td>15:58</td><td>vixdyn_ps_fixed_expiry_exit_paper</td><td>szagar</td><td><span class="badge-skip">no_action</span></td><td>182</td><td>1 cycles — no action</td></tr>
+  <tr><td>15:58</td><td>tp_0dte_put_spread_eod_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>16</td><td>2 cycles — [exit.no_entries] No open entries from &#x27;tp_0dte_put_spread_paper&#x27;</td></tr>
+  <tr><td>15:59</td><td>meic_john_be_eod_atlas_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>14</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;meic_john_be_atlas_paper&#x27;</td></tr>
+  <tr><td>15:59</td><td>vixdyn_ps_fixed_expiry_exit_paper</td><td>szagar</td><td><span class="badge-skip">skipped</span></td><td>22</td><td>1 cycle — [exit.no_entries] No open entries from &#x27;vixdyn_ps_fixed_paper&#x27;</td></tr>
+</table>
+
+<h2>Iron-Fly Credit Floor</h2>
+<table>
+  <tr><th>Time (ET)</th><th>Bot</th><th>Login</th><th>Priced</th><th>Floor</th><th>R:R @ price</th><th>Outcome</th></tr>
+  <tr><td>09:35</td><td>jade_lizard_0dte_atm_paper</td><td>szagar</td><td>—</td><td>10.00</td><td>—</td><td><span class="badge-warn">NO-PRICE</span> structure.unresolvable: short_put no_greeks (greeks surface vs parity_forward drift 37.3 &gt; 11.0). 9-day streak</td></tr>
+  <tr><td>11:00</td><td>idx_ibfly_0dte_30w_ok_squid_paper</td><td>sydney</td><td>21.55 (21.50)</td><td>20.00</td><td>2.55</td><td><span class="badge-ok">SUBMITTED</span> OMS-BE0D36C8FB44 · TG-30112 (closed 14:48, +$440)</td></tr>
+  <tr><td>11:00</td><td>idx_ibfly_0dte_30w_ok_kaity_paper</td><td>kaity</td><td>22.00</td><td>20.00</td><td>2.75</td><td><span class="badge-ok">SUBMITTED</span> OMS-659EFFB2358D · TG-30114 (closed 14:48, +$490)</td></tr>
+  <tr><td>11:00</td><td>idx_ibfly_0dte_30w_ok_paper</td><td>szagar</td><td>22.00</td><td>20.00</td><td>2.75</td><td><span class="badge-ok">SUBMITTED</span> OMS-1EBEF0367DD7 · TG-30118 (closed 14:48, +$457.50)</td></tr>
+  <tr><td>11:00</td><td>fut_ibfly_0dte_30w_ok_paper</td><td>szagar</td><td>21.475 (21.25)</td><td>20.00</td><td>2.52</td><td><span class="badge-ok">SUBMITTED</span> OMS-664BDF54DEC4 · TG-30124 /ES (closed 14:48, +$237.50)</td></tr>
+  <tr><td>14:32</td><td>ibfly_0dte_30w_paper</td><td>szagar</td><td>15.15 (15.10)</td><td>5.00</td><td>1.02</td><td><span class="badge-ok">SUBMITTED</span> OMS-178FF4FE4DAD · TG-30284 /ES (closed 15:30 EOD, +$200)</td></tr>
+</table>
+
+<h2>Orders</h2>
+<table>
+  <tr><th>Time (ET)</th><th>Order ID</th><th>Account</th><th>Strategy</th><th>Status</th><th>Limit</th><th>Fill</th><th>Qty</th></tr>
+  <tr><td>10:00</td><td>OMS-FB651A6447E3</td><td>kaity_paper</td><td>bwb_spx_put_1000_kaity_paper</td><td><span class="badge-ok">FILLED</span></td><td>1.60</td><td>1.60</td><td>1.00</td></tr>
+  <tr><td>10:00</td><td>OMS-4D75A1A33548</td><td>sniper_paper</td><td>sniper_ir</td><td><span class="badge-ok">FILLED</span></td><td>2.15</td><td>2.15</td><td>1.00</td></tr>
+  <tr><td>10:00</td><td>OMS-63A3EE120CBB</td><td>sniper_paper</td><td>sniper_ic</td><td><span class="badge-ok">FILLED</span></td><td>2.45</td><td>2.45</td><td>1.00</td></tr>
+  <tr><td>10:00</td><td>OMS-6C3296047EC3</td><td>szagar_paper</td><td>sosnoff_put_ratio_1x2_target_paper</td><td><span class="badge-ok">FILLED</span></td><td>41.60</td><td>41.60</td><td>1.00</td></tr>
+  <tr><td>10:00</td><td>OMS-BC5246AE3927</td><td>kaity_paper</td><td>systest_meic_kaity</td><td><span class="badge-ok">FILLED</span></td><td>1.30</td><td>1.30</td><td>1.00</td></tr>
+  <tr><td>10:05</td><td>OMS-A60414D1BA72</td><td>kaity_paper</td><td>bwb_spx_put_1000_target_kaity_paper</td><td><span class="badge-ok">FILLED</span></td><td>1.20</td><td>-1.20</td><td>1.00</td></tr>
+  <tr><td>10:05</td><td>OMS-B9159F30358F</td><td>szagar_paper</td><td>sosnoff_put_ratio_1x2_target_paper</td><td><span class="badge-ok">FILLED</span></td><td>4.20</td><td>4.20</td><td>1.00</td></tr>
+  <tr><td>10:05</td><td>OMS-F9C11A1598F0</td><td>sniper_paper</td><td>sniper_ir_target</td><td><span class="badge-ok">FILLED</span></td><td>1.15</td><td>-1.15</td><td>1.00</td></tr>
+  <tr><td>10:05</td><td>OMS-AD8F55AB8C59</td><td>sniper_paper</td><td>sniper_ic_target</td><td><span class="badge-ok">FILLED</span></td><td>1.30</td><td>-1.30</td><td>1.00</td></tr>
+  <tr><td>10:05</td><td>OMS-8942399E40C5</td><td>szagar_paper</td><td>idx_ic_45dte_estwin_21dte_exit_paper</td><td><span class="badge-ok">FILLED</span></td><td>82.40</td><td>-82.40</td><td>1.00</td></tr>
+  <tr><td>10:05</td><td>OMS-273CCECB72D1</td><td>szagar_paper</td><td>idx_ic_45dte_estwin_21dte_exit_paper</td><td><span class="badge-ok">FILLED</span></td><td>82.00</td><td>-82.00</td><td>1.00</td></tr>
+  <tr><td>10:06</td><td>OMS-20DCDD8B9A12</td><td>szagar_paper</td><td>idx_ic_45dte_estwin_21dte_exit_paper</td><td><span class="badge-ok">FILLED</span></td><td>85.60</td><td>-85.60</td><td>1.00</td></tr>
+  <tr><td>10:30</td><td>OMS-0448A6ADA4A8</td><td>szagar_paper</td><td>sosnoff_put_ratio_1x2_es_paper</td><td><span class="badge-ok">FILLED</span></td><td>44.25</td><td>44.25</td><td>1.00</td></tr>
+  <tr><td>10:30</td><td>OMS-F78FF640BE4B</td><td>kaity_paper</td><td>bwb_spx_put_1030_kaity_paper</td><td><span class="badge-ok">FILLED</span></td><td>0.65</td><td>0.65</td><td>1.00</td></tr>
+  <tr><td>10:30</td><td>OMS-5982E0F36A7B</td><td>szagar_paper</td><td>taylor_put_ratio_90dte_es_paper</td><td><span class="badge-ok">FILLED</span></td><td>38.25</td><td>38.25</td><td>2.00</td></tr>
+  <tr><td>10:30</td><td>OMS-2349C5300612</td><td>szagar_paper</td><td>taylor_short_put_ctrl_es_paper</td><td><span class="badge-ok">FILLED</span></td><td>52.75</td><td>52.75</td><td>1.00</td></tr>
+  <tr><td>10:30</td><td>OMS-7FF3CE1117A7</td><td>kaity_paper</td><td>systest_meic_kaity</td><td><span class="badge-ok">FILLED</span></td><td>1.55</td><td>1.55</td><td>1.00</td></tr>
+  <tr><td>10:30</td><td>OMS-CE6D2A105DCE</td><td>szagar_paper</td><td>sosnoff_put_ratio_1x2_paper</td><td><span class="badge-ok">FILLED</span></td><td>49.70</td><td>49.70</td><td>1.00</td></tr>
+  <tr><td>10:30</td><td>OMS-1AF1A633B185</td><td>szagar_paper</td><td>tp_0dte_put_spread_paper</td><td><span class="badge-ok">FILLED</span></td><td>0.45</td><td>0.45</td><td>1.00</td></tr>
+  <tr><td>10:30</td><td>OMS-78BE5E84F1B3</td><td>szagar_paper</td><td>sosnoff_put_spread_paper</td><td><span class="badge-ok">FILLED</span></td><td>0.65</td><td>0.65</td><td>1.00</td></tr>
+  <tr><td>10:35</td><td>OMS-703D2B69AEF9</td><td>kaity_paper</td><td>bwb_spx_put_1030_target_kaity_paper</td><td><span class="badge-ok">FILLED</span></td><td>0.45</td><td>-0.45</td><td>1.00</td></tr>
+  <tr><td>10:35</td><td>OMS-8E55872FE845</td><td>szagar_paper</td><td>sosnoff_put_spread_target_paper</td><td><span class="badge-warn">SUBMITTED</span></td><td>0.32</td><td></td><td></td></tr>
+  <tr><td>10:35</td><td>OMS-B786135E02F4</td><td>szagar_paper</td><td>sosnoff_jade_lizard_paper</td><td><span class="badge-ok">FILLED</span></td><td>14.50</td><td>14.40</td><td>1.00</td></tr>
+  <tr><td>10:40</td><td>OMS-28AACE4905C3</td><td>szagar_paper</td><td>sosnoff_jade_lizard_target_paper</td><td><span class="badge-warn">SUBMITTED</span></td><td>7.20</td><td></td><td></td></tr>
+  <tr><td>10:40</td><td>OMS-62482AD57E0E</td><td>szagar_paper</td><td>sosnoff_bwb_call_paper</td><td><span class="badge-ok">FILLED</span></td><td>3.10</td><td>3.05</td><td>1.00</td></tr>
+  <tr><td>10:45</td><td>OMS-699E9A246B35</td><td>szagar_paper</td><td>sosnoff_bwb_call_target_paper</td><td><span class="badge-warn">SUBMITTED</span></td><td>0.30</td><td></td><td></td></tr>
+  <tr><td>10:45</td><td>OMS-B957B3332D2C</td><td>sniper_paper</td><td>smb_momo_qqq_v1</td><td><span class="badge-ok">FILLED</span></td><td>0.75</td><td>-0.77</td><td>1.00</td></tr>
+  <tr><td>10:45</td><td>OMS-30E381F7F301</td><td>sniper_paper</td><td>smb_momo_v1</td><td><span class="badge-ok">FILLED</span></td><td>6.10</td><td>-6.10</td><td>1.00</td></tr>
+  <tr><td>10:45</td><td>OMS-32F17CCCFCBE</td><td>szagar_paper</td><td>fut_ic_45dte_paper</td><td><span class="badge-ok">FILLED</span></td><td>15.00</td><td>15.00</td><td>1.00</td></tr>
+  <tr><td>10:45</td><td>OMS-8404D5BDE7FD</td><td>szagar_paper</td><td>fut_ic_45dte_volx_paper</td><td><span class="badge-ok">FILLED</span></td><td>15.00</td><td>15.00</td><td>1.00</td></tr>
+  <tr><td>10:45</td><td>OMS-2E6D41C03087</td><td>szagar_paper</td><td>sosnoff_strangle_paper</td><td><span class="badge-ok">FILLED</span></td><td>92.35</td><td>92.35</td><td>1.00</td></tr>
+  <tr><td>10:55</td><td>OMS-0F0466D698E0</td><td>szagar_paper</td><td>fut_ic_45dte_volx_exit_paper</td><td><span class="badge-ok">FILLED</span></td><td>15.10</td><td>-15.10</td><td>1.00</td></tr>
+  <tr><td>11:00</td><td>OMS-F23A13FD6783</td><td>kaity_paper</td><td>bwb_spx_put_kaity_paper</td><td><span class="badge-ok">FILLED</span></td><td>1.55</td><td>1.55</td><td>1.00</td></tr>
+  <tr><td>11:00</td><td>OMS-D6E80AC33FD4</td><td>kaity_paper</td><td>bwb_spx_put_mc1_kaity_paper</td><td><span class="badge-ok">FILLED</span></td><td>1.55</td><td>1.55</td><td>1.00</td></tr>
+  <tr><td>11:00</td><td>OMS-46C935603346</td><td>kaity_paper</td><td>bwb_spx_put_pt50_kaity_paper</td><td><span class="badge-ok">FILLED</span></td><td>1.55</td><td>1.55</td><td>1.00</td></tr>
+  <tr><td>11:00</td><td>OMS-BE0D36C8FB44</td><td>squid_paper</td><td>idx_ibfly_0dte_30w_ok_squid_paper</td><td><span class="badge-ok">FILLED</span></td><td>21.50</td><td>21.50</td><td>1.00</td></tr>
+  <tr><td>11:00</td><td>OMS-659EFFB2358D</td><td>kaity_paper</td><td>idx_ibfly_0dte_30w_ok_kaity_paper</td><td><span class="badge-ok">FILLED</span></td><td>22.00</td><td>22.00</td><td>1.00</td></tr>
+  <tr><td>11:00</td><td>OMS-24D6C68F8BD7</td><td>squid_paper</td><td>meic_squid_paper</td><td><span class="badge-ok">FILLED</span></td><td>1.60</td><td>1.60</td><td>1.00</td></tr>
+  <tr><td>11:00</td><td>OMS-1EBEF0367DD7</td><td>szagar_paper</td><td>idx_ibfly_0dte_30w_ok_paper</td><td><span class="badge-ok">FILLED</span></td><td>22.00</td><td>22.00</td><td>1.00</td></tr>
+  <tr><td>11:00</td><td>OMS-4CB7EA0C2522</td><td>sniper_paper</td><td>meic_sl3_sniper_paper</td><td><span class="badge-ok">FILLED</span></td><td>1.55</td><td>1.55</td><td>1.00</td></tr>
+  <tr><td>11:00</td><td>OMS-177614FF3C94</td><td>kaity_paper</td><td>systest_meic_kaity</td><td><span class="badge-ok">FILLED</span></td><td>1.55</td><td>1.55</td><td>1.00</td></tr>
+  <tr><td>11:00</td><td>OMS-664BDF54DEC4</td><td>szagar_paper</td><td>fut_ibfly_0dte_30w_ok_paper</td><td><span class="badge-ok">FILLED</span></td><td>21.25</td><td>21.25</td><td>1.00</td></tr>
+  <tr><td>11:05</td><td>OMS-B1A8F6888490</td><td>kaity_paper</td><td>bwb_spx_put_pt50_target_kaity_paper</td><td><span class="badge-ok">FILLED</span></td><td>0.75</td><td>-0.75</td><td>1.00</td></tr>
+  <tr><td>11:05</td><td>OMS-56A81F61DBA6</td><td>kaity_paper</td><td>bwb_spx_put_target_kaity_paper</td><td><span class="badge-ok">FILLED</span></td><td>1.15</td><td>-1.15</td><td>1.00</td></tr>
+  <tr><td>11:05</td><td>OMS-AAA87E628769</td><td>kaity_paper</td><td>bwb_spx_put_mc1_target_kaity_paper</td><td><span class="badge-ok">FILLED</span></td><td>1.15</td><td>-1.15</td><td>1.00</td></tr>
+  <tr><td>11:14</td><td>OMS-81E8B7A50F08</td><td>sniper_paper</td><td>smb_momo_trail</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>2.92</td><td>1.00</td></tr>
+  <tr><td>11:19</td><td>OMS-E55C747E33CE</td><td>squid_paper</td><td>meic_stop_squid_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>-2.33</td><td>1.00</td></tr>
+  <tr><td>11:20</td><td>OMS-1FBDD9908C90</td><td>sniper_paper</td><td>smb_momo_qqq_trail</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>0.28</td><td>1.00</td></tr>
+  <tr><td>11:30</td><td>OMS-18523FC53E7D</td><td>squid_paper</td><td>meic_squid_paper</td><td><span class="badge-ok">FILLED</span></td><td>1.70</td><td>1.70</td><td>1.00</td></tr>
+  <tr><td>11:30</td><td>OMS-08A4524316A3</td><td>sniper_paper</td><td>meic_sl3_sniper_paper</td><td><span class="badge-ok">FILLED</span></td><td>2.40</td><td>2.40</td><td>1.00</td></tr>
+  <tr><td>11:30</td><td>OMS-CBF400AA3C5A</td><td>szagar_paper</td><td>meic_sl3_paper</td><td><span class="badge-ok">FILLED</span></td><td>2.45</td><td>2.45</td><td>1.00</td></tr>
+  <tr><td>11:30</td><td>OMS-ABBCECB6502A</td><td>kaity_paper</td><td>systest_meic_kaity</td><td><span class="badge-ok">FILLED</span></td><td>2.50</td><td>2.50</td><td>1.00</td></tr>
+  <tr><td>11:30</td><td>OMS-F3ECE5550B6F</td><td>atlas_paper</td><td>meic_john_be_atlas_paper</td><td><span class="badge-ok">FILLED</span></td><td>2.40</td><td>2.40</td><td>1.00</td></tr>
+  <tr><td>11:30</td><td>OMS-C2D01076BDC7</td><td>szagar_paper</td><td>meic_paper</td><td><span class="badge-ok">FILLED</span></td><td>2.35</td><td>2.35</td><td>1.00</td></tr>
+  <tr><td>11:30</td><td>OMS-0799430A9CBB</td><td>szagar_paper</td><td>meic_tammy_50w_paper</td><td><span class="badge-ok">FILLED</span></td><td>3.30</td><td>3.30</td><td>1.00</td></tr>
+  <tr><td>11:30</td><td>OMS-6B63762BB370</td><td>szagar_paper</td><td>meic_tammy_plus_paper</td><td><span class="badge-ok">FILLED</span></td><td>2.50</td><td>2.50</td><td>1.00</td></tr>
+  <tr><td>12:00</td><td>OMS-22AF44AD2E89</td><td>szagar_paper</td><td>meic_tammy_50w_paper</td><td><span class="badge-ok">FILLED</span></td><td>2.75</td><td>2.75</td><td>1.00</td></tr>
+  <tr><td>12:00</td><td>OMS-0624DBFCC472</td><td>kaity_paper</td><td>systest_meic_kaity</td><td><span class="badge-ok">FILLED</span></td><td>2.05</td><td>2.05</td><td>1.00</td></tr>
+  <tr><td>12:00</td><td>OMS-BFD3268A8A1F</td><td>squid_paper</td><td>meic_squid_paper</td><td><span class="badge-ok">FILLED</span></td><td>2.05</td><td>2.05</td><td>1.00</td></tr>
+  <tr><td>12:00</td><td>OMS-62F0937BF3F7</td><td>sniper_paper</td><td>meic_sl3_sniper_paper</td><td><span class="badge-ok">FILLED</span></td><td>1.95</td><td>1.95</td><td>1.00</td></tr>
+  <tr><td>12:30</td><td>OMS-6F83AAC64635</td><td>squid_paper</td><td>meic_squid_paper</td><td><span class="badge-ok">FILLED</span></td><td>2.40</td><td>2.40</td><td>1.00</td></tr>
+  <tr><td>12:30</td><td>OMS-7F2CC022120C</td><td>atlas_paper</td><td>meic_john_be_atlas_paper</td><td><span class="badge-ok">FILLED</span></td><td>2.40</td><td>2.40</td><td>1.00</td></tr>
+  <tr><td>12:30</td><td>OMS-30B94D73F59C</td><td>szagar_paper</td><td>meic_paper</td><td><span class="badge-ok">FILLED</span></td><td>2.40</td><td>2.40</td><td>1.00</td></tr>
+  <tr><td>12:30</td><td>OMS-DACAB8FCB9B2</td><td>szagar_paper</td><td>meic_tammy_plus_paper</td><td><span class="badge-ok">FILLED</span></td><td>2.40</td><td>2.40</td><td>1.00</td></tr>
+  <tr><td>12:30</td><td>OMS-F019D7CBB293</td><td>sniper_paper</td><td>meic_sl3_sniper_paper</td><td><span class="badge-ok">FILLED</span></td><td>2.40</td><td>2.40</td><td>1.00</td></tr>
+  <tr><td>12:30</td><td>OMS-DC4F868B9820</td><td>szagar_paper</td><td>meic_sl3_paper</td><td><span class="badge-ok">FILLED</span></td><td>2.40</td><td>2.40</td><td>1.00</td></tr>
+  <tr><td>12:30</td><td>OMS-CB95ABCC1AC8</td><td>kaity_paper</td><td>systest_meic_kaity</td><td><span class="badge-ok">FILLED</span></td><td>2.40</td><td>2.40</td><td>1.00</td></tr>
+  <tr><td>12:30</td><td>OMS-4F2679852AD1</td><td>szagar_paper</td><td>meic_tammy_50w_paper</td><td><span class="badge-ok">FILLED</span></td><td>3.10</td><td>3.08</td><td>1.00</td></tr>
+  <tr><td>12:30</td><td>OMS-D138BABD2729</td><td>szagar_paper</td><td>meic_delta_wing_paper</td><td><span class="badge-ok">FILLED</span></td><td>2.50</td><td>2.50</td><td>1.00</td></tr>
+  <tr><td>12:45</td><td>OMS-5F118839F19B</td><td>sniper_paper</td><td>smb_momo_v1</td><td><span class="badge-ok">FILLED</span></td><td>5.70</td><td>-5.70</td><td>1.00</td></tr>
+  <tr><td>12:45</td><td>OMS-8B213EEB02CD</td><td>sniper_paper</td><td>smb_momo_qqq_v1</td><td><span class="badge-ok">FILLED</span></td><td>0.60</td><td>-0.61</td><td>1.00</td></tr>
+  <tr><td>12:52</td><td>OMS-3CA0371FF1C8</td><td>squid_paper</td><td>meic_stop_squid_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>-2.77</td><td>1.00</td></tr>
+  <tr><td>12:52</td><td>OMS-DA1F37137BEE</td><td>atlas_paper</td><td>meic_john_be_stop_atlas_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>-2.77</td><td>1.00</td></tr>
+  <tr><td>12:52</td><td>OMS-B3426B61C54F</td><td>szagar_paper</td><td>meic_delta_wing_stop_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>-3.12</td><td>1.00</td></tr>
+  <tr><td>12:52</td><td>OMS-93CA5AAD20AC</td><td>szagar_paper</td><td>meic_tammy_plus_stop_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>-2.77</td><td>1.00</td></tr>
+  <tr><td>12:52</td><td>OMS-593E1BECF140</td><td>szagar_paper</td><td>meic_tammy_50w_stop_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>-3.42</td><td>1.00</td></tr>
+  <tr><td>12:52</td><td>OMS-EA8CF53CDD32</td><td>szagar_paper</td><td>meic_stop_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>-2.77</td><td>1.00</td></tr>
+  <tr><td>12:52</td><td>OMS-FFC05A6B970E</td><td>atlas_paper</td><td>meic_john_be_stop_atlas_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>-2.77</td><td>1.00</td></tr>
+  <tr><td>12:52</td><td>OMS-BAB6C5297DDA</td><td>squid_paper</td><td>meic_stop_squid_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>-2.67</td><td>1.00</td></tr>
+  <tr><td>12:53</td><td>OMS-A3E6C4D270A4</td><td>szagar_paper</td><td>meic_tammy_50w_stop_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>-3.23</td><td>1.00</td></tr>
+  <tr><td>12:54</td><td>OMS-34B036A962CE</td><td>squid_paper</td><td>meic_stop_squid_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>-3.27</td><td>1.00</td></tr>
+  <tr><td>12:54</td><td>OMS-3EEE7B09C595</td><td>szagar_paper</td><td>meic_tammy_plus_stop_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>-3.27</td><td>1.00</td></tr>
+  <tr><td>12:54</td><td>OMS-5AFB794E7E67</td><td>szagar_paper</td><td>meic_stop_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>-3.27</td><td>1.00</td></tr>
+  <tr><td>12:54</td><td>OMS-9C7D36B02D51</td><td>szagar_paper</td><td>meic_tammy_50w_stop_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>-4.33</td><td>1.00</td></tr>
+  <tr><td>12:55</td><td>OMS-5744B6352FBF</td><td>szagar_paper</td><td>meic_sl3_stop_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>-4.12</td><td>1.00</td></tr>
+  <tr><td>12:55</td><td>OMS-4EFA69CACF1A</td><td>sniper_paper</td><td>meic_sl3_stop_sniper_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>-4.12</td><td>1.00</td></tr>
+  <tr><td>12:55</td><td>OMS-321C57B1D050</td><td>kaity_paper</td><td>systest_meic_stop_kaity</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>-2.77</td><td>1.00</td></tr>
+  <tr><td>12:55</td><td>OMS-98ECE5E47862</td><td>sniper_paper</td><td>meic_sl3_stop_sniper_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>-4.35</td><td>1.00</td></tr>
+  <tr><td>12:55</td><td>OMS-77C5491E705A</td><td>kaity_paper</td><td>systest_meic_stop_kaity</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>-2.90</td><td>1.00</td></tr>
+  <tr><td>12:55</td><td>OMS-91E0EA1E297E</td><td>sniper_paper</td><td>meic_sl3_stop_sniper_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>-4.58</td><td>1.00</td></tr>
+  <tr><td>12:55</td><td>OMS-4E84EED4F25F</td><td>szagar_paper</td><td>meic_sl3_stop_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>-4.40</td><td>1.00</td></tr>
+  <tr><td>12:55</td><td>OMS-5ABC25EF944F</td><td>kaity_paper</td><td>systest_meic_stop_kaity</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>-4.03</td><td>1.00</td></tr>
+  <tr><td>12:56</td><td>OMS-1D32708F2C0B</td><td>kaity_paper</td><td>systest_meic_stop_kaity</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>-3.48</td><td>1.00</td></tr>
+  <tr><td>12:56</td><td>OMS-FB810AC905F6</td><td>kaity_paper</td><td>systest_meic_stop_kaity</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>-3.27</td><td>1.00</td></tr>
+  <tr><td>13:00</td><td>OMS-887BE6818E46</td><td>squid_paper</td><td>meic_squid_paper</td><td><span class="badge-ok">FILLED</span></td><td>2.15</td><td>2.15</td><td>1.00</td></tr>
+  <tr><td>13:00</td><td>OMS-7D6B0A563F97</td><td>kaity_paper</td><td>systest_meic_kaity</td><td><span class="badge-ok">FILLED</span></td><td>2.15</td><td>2.15</td><td>1.00</td></tr>
+  <tr><td>13:00</td><td>OMS-F7B731A1D9FC</td><td>sniper_paper</td><td>meic_sl3_sniper_paper</td><td><span class="badge-ok">FILLED</span></td><td>2.20</td><td>2.20</td><td>1.00</td></tr>
+  <tr><td>13:00</td><td>OMS-105FE4E11ABC</td><td>atlas_paper</td><td>meic_john_be_atlas_paper</td><td><span class="badge-ok">FILLED</span></td><td>2.15</td><td>2.15</td><td>1.00</td></tr>
+  <tr><td>13:00</td><td>OMS-AFC36CAE3829</td><td>szagar_paper</td><td>meic_sl3_paper</td><td><span class="badge-ok">FILLED</span></td><td>2.20</td><td>2.20</td><td>1.00</td></tr>
+  <tr><td>13:00</td><td>OMS-997BD4905975</td><td>szagar_paper</td><td>meic_tammy_plus_paper</td><td><span class="badge-ok">FILLED</span></td><td>2.20</td><td>2.20</td><td>1.00</td></tr>
+  <tr><td>13:00</td><td>OMS-C274A6755F94</td><td>szagar_paper</td><td>meic_paper</td><td><span class="badge-ok">FILLED</span></td><td>2.20</td><td>2.20</td><td>1.00</td></tr>
+  <tr><td>13:00</td><td>OMS-76A240292CC8</td><td>szagar_paper</td><td>meic_tammy_50w_paper</td><td><span class="badge-ok">FILLED</span></td><td>2.80</td><td>2.80</td><td>1.00</td></tr>
+  <tr><td>13:06</td><td>OMS-F69DCF195BC2</td><td>sniper_paper</td><td>smb_momo_qqq_trail</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>0.98</td><td>1.00</td></tr>
+  <tr><td>13:19</td><td>OMS-125B05B56E9F</td><td>sniper_paper</td><td>meic_sl3_stop_sniper_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>-3.17</td><td>1.00</td></tr>
+  <tr><td>13:20</td><td>OMS-8D45192F0BA6</td><td>squid_paper</td><td>meic_stop_squid_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>-11.15</td><td>1.00</td></tr>
+  <tr><td>13:30</td><td>OMS-99E7DF2BAC22</td><td>squid_paper</td><td>meic_squid_paper</td><td><span class="badge-ok">FILLED</span></td><td>2.30</td><td>2.30</td><td>1.00</td></tr>
+  <tr><td>13:30</td><td>OMS-0857136CE8DA</td><td>kaity_paper</td><td>systest_meic_kaity</td><td><span class="badge-ok">FILLED</span></td><td>2.25</td><td>2.25</td><td>1.00</td></tr>
+  <tr><td>13:30</td><td>OMS-4AE9A1B291D6</td><td>sniper_paper</td><td>meic_sl3_sniper_paper</td><td><span class="badge-ok">FILLED</span></td><td>2.25</td><td>2.25</td><td>1.00</td></tr>
+  <tr><td>13:30</td><td>OMS-E767180357DD</td><td>szagar_paper</td><td>meic_delta_wing_paper</td><td><span class="badge-ok">FILLED</span></td><td>2.00</td><td>1.95</td><td>1.00</td></tr>
+  <tr><td>13:30</td><td>OMS-A7AE0D1207C0</td><td>szagar_paper</td><td>meic_tammy_50w_paper</td><td><span class="badge-ok">FILLED</span></td><td>2.80</td><td>2.80</td><td>1.00</td></tr>
+  <tr><td>13:37</td><td>OMS-1E5FD9293924</td><td>squid_paper</td><td>meic_stop_squid_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>-2.12</td><td>1.00</td></tr>
+  <tr><td>13:37</td><td>OMS-0F03A5402EF6</td><td>szagar_paper</td><td>meic_delta_wing_stop_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>-2.33</td><td>1.00</td></tr>
+  <tr><td>13:37</td><td>OMS-3B28FD784625</td><td>szagar_paper</td><td>meic_stop_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>-2.12</td><td>1.00</td></tr>
+  <tr><td>13:37</td><td>OMS-597F8E3E5B0D</td><td>szagar_paper</td><td>meic_tammy_plus_stop_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>-2.12</td><td>1.00</td></tr>
+  <tr><td>13:37</td><td>OMS-BF1F84190A3B</td><td>szagar_paper</td><td>meic_tammy_50w_stop_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>-2.67</td><td>1.00</td></tr>
+  <tr><td>13:45</td><td>OMS-267AB7537702</td><td>szagar_paper</td><td>dbl_cal_fut_ext_paper</td><td><span class="badge-ok">FILLED</span></td><td>28.75</td><td>-28.75</td><td>1.00</td></tr>
+  <tr><td>13:45</td><td>OMS-B6894652357B</td><td>kaity_paper</td><td>dbl_cal_etf_ext_kaity_paper</td><td><span class="badge-ok">FILLED</span></td><td>6.05</td><td>-6.05</td><td>1.00</td></tr>
+  <tr><td>13:45</td><td>OMS-559157E022DC</td><td>kaity_paper</td><td>dbl_cal_etf_kaity_paper</td><td><span class="badge-ok">FILLED</span></td><td>6.05</td><td>-6.05</td><td>1.00</td></tr>
+  <tr><td>13:45</td><td>OMS-5FB124E55D30</td><td>kaity_paper</td><td>dbl_diag_etf_kaity_paper</td><td><span class="badge-ok">FILLED</span></td><td>3.41</td><td>-3.42</td><td>1.00</td></tr>
+  <tr><td>13:50</td><td>OMS-8A215639C2E3</td><td>kaity_paper</td><td>dbl_diag_etf_target_kaity_paper</td><td><span class="badge-warn">SUBMITTED</span></td><td>4.68</td><td></td><td></td></tr>
+  <tr><td>13:50</td><td>OMS-B60C50755151</td><td>kaity_paper</td><td>dbl_cal_etf_ext_target_kaity_paper</td><td><span class="badge-warn">SUBMITTED</span></td><td>7.87</td><td></td><td></td></tr>
+  <tr><td>13:50</td><td>OMS-065E5686C4BC</td><td>szagar_paper</td><td>dbl_cal_fut_ext_target_paper</td><td><span class="badge-ok">FILLED</span></td><td>37.50</td><td>37.50</td><td>1.00</td></tr>
+  <tr><td>13:50</td><td>OMS-AEDBCDAE2AE2</td><td>kaity_paper</td><td>dbl_cal_etf_target_kaity_paper</td><td><span class="badge-warn">SUBMITTED</span></td><td>7.87</td><td></td><td></td></tr>
+  <tr><td>14:00</td><td>OMS-B456ED2E3AC9</td><td>squid_paper</td><td>meic_squid_paper</td><td><span class="badge-ok">FILLED</span></td><td>2.85</td><td>2.85</td><td>1.00</td></tr>
+  <tr><td>14:00</td><td>OMS-112464C4113B</td><td>kaity_paper</td><td>systest_meic_kaity</td><td><span class="badge-ok">FILLED</span></td><td>2.70</td><td>2.70</td><td>1.00</td></tr>
+  <tr><td>14:00</td><td>OMS-8A10C807E85F</td><td>sniper_paper</td><td>meic_sl3_sniper_paper</td><td><span class="badge-ok">FILLED</span></td><td>2.70</td><td>2.70</td><td>1.00</td></tr>
+  <tr><td>14:00</td><td>OMS-C7672FF4F448</td><td>atlas_paper</td><td>meic_john_be_atlas_paper</td><td><span class="badge-ok">FILLED</span></td><td>2.70</td><td>2.70</td><td>1.00</td></tr>
+  <tr><td>14:00</td><td>OMS-366E528D3077</td><td>szagar_paper</td><td>meic_sl3_paper</td><td><span class="badge-ok">FILLED</span></td><td>2.70</td><td>2.70</td><td>1.00</td></tr>
+  <tr><td>14:00</td><td>OMS-E5F7A12F63E2</td><td>szagar_paper</td><td>meic_paper</td><td><span class="badge-ok">FILLED</span></td><td>2.70</td><td>2.70</td><td>1.00</td></tr>
+  <tr><td>14:00</td><td>OMS-8EF73F052DF1</td><td>szagar_paper</td><td>meic_tammy_plus_paper</td><td><span class="badge-ok">FILLED</span></td><td>2.75</td><td>2.75</td><td>1.00</td></tr>
+  <tr><td>14:00</td><td>OMS-66B83F6ED41C</td><td>szagar_paper</td><td>meic_delta_wing_paper</td><td><span class="badge-ok">FILLED</span></td><td>2.75</td><td>2.75</td><td>1.00</td></tr>
+  <tr><td>14:00</td><td>OMS-9B82620B239A</td><td>szagar_paper</td><td>meic_tammy_50w_paper</td><td><span class="badge-ok">FILLED</span></td><td>3.60</td><td>3.60</td><td>1.00</td></tr>
+  <tr><td>14:30</td><td>OMS-E8DDB1D90EB3</td><td>atlas_paper</td><td>meic_john_be_atlas_paper</td><td><span class="badge-ok">FILLED</span></td><td>3.10</td><td>3.10</td><td>1.00</td></tr>
+  <tr><td>14:30</td><td>OMS-351913F7EAAE</td><td>kaity_paper</td><td>systest_meic_kaity</td><td><span class="badge-ok">FILLED</span></td><td>3.10</td><td>3.10</td><td>1.00</td></tr>
+  <tr><td>14:30</td><td>OMS-4004FD0B9827</td><td>szagar_paper</td><td>meic_paper</td><td><span class="badge-ok">FILLED</span></td><td>3.10</td><td>3.10</td><td>1.00</td></tr>
+  <tr><td>14:30</td><td>OMS-1C9F95F0592D</td><td>szagar_paper</td><td>meic_tammy_50w_paper</td><td><span class="badge-ok">FILLED</span></td><td>3.70</td><td>3.70</td><td>1.00</td></tr>
+  <tr><td>14:30</td><td>OMS-EA48FFDA01E8</td><td>szagar_paper</td><td>meic_tammy_plus_paper</td><td><span class="badge-ok">FILLED</span></td><td>3.10</td><td>3.10</td><td>1.00</td></tr>
+  <tr><td>14:30</td><td>OMS-8D74A85749BB</td><td>szagar_paper</td><td>meic_sl3_paper</td><td><span class="badge-ok">FILLED</span></td><td>3.10</td><td>3.10</td><td>1.00</td></tr>
+  <tr><td>14:30</td><td>OMS-25E582DBF6D6</td><td>szagar_paper</td><td>meic_delta_wing_paper</td><td><span class="badge-ok">FILLED</span></td><td>3.30</td><td>3.30</td><td>1.00</td></tr>
+  <tr><td>14:32</td><td>OMS-178FF4FE4DAD</td><td>szagar_paper</td><td>ibfly_0dte_30w_paper</td><td><span class="badge-ok">FILLED</span></td><td>15.10</td><td>15.10</td><td>2.00</td></tr>
+  <tr><td>14:35</td><td>OMS-10760AF2A9FD</td><td>szagar_paper</td><td>ibfly_0dte_30w_resting_target_paper</td><td><span class="badge-skip">CANCELLED<br><small>ibfly_0dte_eod_exit_paper forced close supersedes resting profit target</small></span></td><td>7.50</td><td></td><td></td></tr>
+  <tr><td>14:48</td><td>OMS-6E0C686FB0B4</td><td>squid_paper</td><td>idx_ibfly_0dte_30w_ok_profit_exit_squid_paper</td><td><span class="badge-ok">FILLED</span></td><td>17.10</td><td>-17.10</td><td>1.00</td></tr>
+  <tr><td>14:48</td><td>OMS-EF9E77F1C8B9</td><td>kaity_paper</td><td>idx_ibfly_0dte_30w_ok_profit_exit_kaity_paper</td><td><span class="badge-ok">FILLED</span></td><td>17.10</td><td>-17.10</td><td>1.00</td></tr>
+  <tr><td>14:48</td><td>OMS-C47C3EB057A6</td><td>atlas_paper</td><td>meic_john_be_stop_atlas_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>-3.10</td><td>1.00</td></tr>
+  <tr><td>14:48</td><td>OMS-D47F0DC0077C</td><td>szagar_paper</td><td>idx_ibfly_0dte_30w_ok_profit_exit_paper</td><td><span class="badge-ok">FILLED</span></td><td>17.10</td><td>-17.43</td><td>1.00</td></tr>
+  <tr><td>14:48</td><td>OMS-A216E3AEAAE3</td><td>szagar_paper</td><td>fut_ibfly_0dte_30w_ok_profit_exit_paper</td><td><span class="badge-ok">FILLED</span></td><td>16.50</td><td>-16.50</td><td>1.00</td></tr>
+  <tr><td>15:30</td><td>OMS-394547F6EE16</td><td>szagar_paper</td><td>ibfly_0dte_eod_exit_paper</td><td><span class="badge-ok">FILLED</span></td><td>13.10</td><td>-13.10</td><td>2.00</td></tr>
+  <tr><td>15:43</td><td>OMS-4EAC44C50E6E</td><td>atlas_paper</td><td>meic_john_be_stop_atlas_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>-2.70</td><td>1.00</td></tr>
+  <tr><td>15:43</td><td>OMS-A89D09EA1F7A</td><td>szagar_paper</td><td>meic_tammy_plus_stop_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>-2.70</td><td>1.00</td></tr>
+  <tr><td>15:50</td><td>OMS-C880936F0EB1</td><td>szagar_paper</td><td>fut_ic_45dte_profit_exit_paper</td><td><span class="badge-err">REJECTED<br><small>Unusable book for fill: ./ESH7 EW1G7 270205P6300: spread too wide for a fill (bid 22.0 / ask 41.75, 62.0% of m</small></span></td><td>2.85</td><td></td><td></td></tr>
+  <tr><td>15:51</td><td>OMS-24501C9FA911</td><td>atlas_paper</td><td>meic_john_be_stop_atlas_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>-3.27</td><td>1.00</td></tr>
+  <tr><td>15:51</td><td>OMS-7321CCBFECB1</td><td>squid_paper</td><td>meic_stop_squid_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>-3.27</td><td>1.00</td></tr>
+  <tr><td>15:51</td><td>OMS-8DB2B19F927E</td><td>szagar_paper</td><td>meic_delta_wing_stop_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>-3.42</td><td>1.00</td></tr>
+  <tr><td>15:51</td><td>OMS-97782EC46CBF</td><td>szagar_paper</td><td>meic_stop_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>-3.27</td><td>1.00</td></tr>
+  <tr><td>15:51</td><td>OMS-980139F57329</td><td>szagar_paper</td><td>meic_tammy_plus_stop_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>-3.27</td><td>1.00</td></tr>
+  <tr><td>15:51</td><td>OMS-91CD3BDBDA88</td><td>szagar_paper</td><td>meic_tammy_50w_stop_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>-3.48</td><td>1.00</td></tr>
+  <tr><td>15:51</td><td>OMS-9DC212AC0421</td><td>szagar_paper</td><td>meic_stop_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>-3.92</td><td>1.00</td></tr>
+  <tr><td>15:51</td><td>OMS-64851402C48B</td><td>szagar_paper</td><td>meic_delta_wing_stop_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>-4.08</td><td>1.00</td></tr>
+  <tr><td>15:52</td><td>OMS-CC6B6DA9960F</td><td>szagar_paper</td><td>meic_sl3_stop_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>-4.42</td><td>1.00</td></tr>
+  <tr><td>15:52</td><td>OMS-B83812958612</td><td>szagar_paper</td><td>meic_tammy_50w_stop_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>-4.67</td><td>1.00</td></tr>
+  <tr><td>15:55</td><td>OMS-732627636B5F</td><td>squid_paper</td><td>meic_eod_squid_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>0.00</td><td>1.00</td></tr>
+  <tr><td>15:55</td><td>OMS-8F666951B060</td><td>atlas_paper</td><td>meic_john_be_eod_atlas_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>0.00</td><td>1.00</td></tr>
+  <tr><td>15:55</td><td>OMS-ED2F947715D1</td><td>szagar_paper</td><td>meic_tammy_50w_eod_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>0.00</td><td>1.00</td></tr>
+  <tr><td>15:55</td><td>OMS-6B32D9904598</td><td>sniper_paper</td><td>meic_sl3_eod_sniper_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>0.00</td><td>1.00</td></tr>
+  <tr><td>15:55</td><td>OMS-7ECA45A14AD4</td><td>kaity_paper</td><td>systest_meic_eod_kaity</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>0.00</td><td>1.00</td></tr>
+  <tr><td>15:55</td><td>OMS-DFA796BF5B8F</td><td>szagar_paper</td><td>meic_eod_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>0.00</td><td>1.00</td></tr>
+  <tr><td>15:55</td><td>OMS-B7BF48FF5861</td><td>szagar_paper</td><td>meic_sl3_eod_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>0.00</td><td>1.00</td></tr>
+  <tr><td>15:55</td><td>OMS-EF90435F895C</td><td>szagar_paper</td><td>meic_delta_wing_eod_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>0.00</td><td>1.00</td></tr>
+  <tr><td>15:55</td><td>OMS-ADCE3DFF90E2</td><td>szagar_paper</td><td>tp_0dte_put_spread_eod_exit_paper</td><td><span class="badge-ok">FILLED</span></td><td>0.10</td><td>-0.10</td><td>1.00</td></tr>
+  <tr><td>15:55</td><td>OMS-F227B353DA08</td><td>szagar_paper</td><td>vixdyn_ps_fixed_expiry_exit_paper</td><td><span class="badge-warn">PENDING_EXECUTION</span></td><td>0.10</td><td></td><td></td></tr>
+  <tr><td>15:55</td><td>OMS-E76C12E3374A</td><td>szagar_paper</td><td>meic_tammy_plus_eod_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>0.00</td><td>1.00</td></tr>
+  <tr><td>15:55</td><td>OMS-72F6218833CB</td><td>atlas_paper</td><td>meic_john_be_eod_atlas_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>0.00</td><td>1.00</td></tr>
+  <tr><td>15:55</td><td>OMS-DF9CF81B2930</td><td>sniper_paper</td><td>meic_sl3_eod_sniper_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>-3.88</td><td>1.00</td></tr>
+  <tr><td>15:55</td><td>OMS-4B8FD9BB00B4</td><td>squid_paper</td><td>meic_eod_squid_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>0.00</td><td>1.00</td></tr>
+  <tr><td>15:56</td><td>OMS-83497ED9AD63</td><td>szagar_paper</td><td>vixdyn_ps_fixed_expiry_exit_paper</td><td><span class="badge-ok">FILLED</span></td><td>0.10</td><td>-0.10</td><td>1.00</td></tr>
+  <tr><td>15:56</td><td>OMS-221F2AB18A46</td><td>atlas_paper</td><td>meic_john_be_eod_atlas_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>0.00</td><td>1.00</td></tr>
+  <tr><td>15:56</td><td>OMS-4B3EA1CC824C</td><td>kaity_paper</td><td>systest_meic_eod_kaity</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>-3.33</td><td>1.00</td></tr>
+  <tr><td>15:56</td><td>OMS-721B4886D5DC</td><td>sniper_paper</td><td>meic_sl3_eod_sniper_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>0.00</td><td>1.00</td></tr>
+  <tr><td>15:56</td><td>OMS-AB989C371757</td><td>squid_paper</td><td>meic_eod_squid_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>0.00</td><td>1.00</td></tr>
+  <tr><td>15:56</td><td>OMS-72D68FA657B9</td><td>atlas_paper</td><td>meic_john_be_eod_atlas_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>0.00</td><td>1.00</td></tr>
+  <tr><td>15:56</td><td>OMS-64E50099053F</td><td>szagar_paper</td><td>meic_tammy_plus_eod_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>0.00</td><td>1.00</td></tr>
+  <tr><td>15:56</td><td>OMS-DD855B3CA79E</td><td>szagar_paper</td><td>meic_delta_wing_eod_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>0.00</td><td>1.00</td></tr>
+  <tr><td>15:56</td><td>OMS-3895734B6FEE</td><td>szagar_paper</td><td>meic_sl3_eod_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>0.00</td><td>1.00</td></tr>
+  <tr><td>15:56</td><td>OMS-11799BF7BFCB</td><td>szagar_paper</td><td>meic_tammy_50w_eod_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>0.00</td><td>1.00</td></tr>
+  <tr><td>15:56</td><td>OMS-2BF510AAB730</td><td>szagar_paper</td><td>meic_eod_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>0.00</td><td>1.00</td></tr>
+  <tr><td>15:57</td><td>OMS-719555E522C6</td><td>sniper_paper</td><td>meic_sl3_eod_sniper_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>0.00</td><td>1.00</td></tr>
+  <tr><td>15:57</td><td>OMS-F69FCCCCA421</td><td>squid_paper</td><td>meic_eod_squid_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>0.00</td><td>1.00</td></tr>
+  <tr><td>15:57</td><td>OMS-8189AD732137</td><td>kaity_paper</td><td>systest_meic_eod_kaity</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>0.00</td><td>1.00</td></tr>
+  <tr><td>15:58</td><td>OMS-0D8E770FC8AD</td><td>sniper_paper</td><td>meic_sl3_eod_sniper_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>0.00</td><td>1.00</td></tr>
+  <tr><td>15:58</td><td>OMS-2A78DD25BFFC</td><td>squid_paper</td><td>meic_eod_squid_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>0.00</td><td>1.00</td></tr>
+  <tr><td>15:58</td><td>OMS-FC607DD63E6D</td><td>szagar_paper</td><td>meic_sl3_eod_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>0.00</td><td>1.00</td></tr>
+  <tr><td>15:58</td><td>OMS-D1C9369A8CC5</td><td>szagar_paper</td><td>meic_eod_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>0.00</td><td>1.00</td></tr>
+  <tr><td>15:58</td><td>OMS-97A5749823DA</td><td>szagar_paper</td><td>meic_delta_wing_eod_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>0.00</td><td>1.00</td></tr>
+  <tr><td>15:58</td><td>OMS-D29BA0640A43</td><td>szagar_paper</td><td>meic_tammy_50w_eod_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>0.00</td><td>1.00</td></tr>
+  <tr><td>15:58</td><td>OMS-5C092AA1DB6C</td><td>szagar_paper</td><td>meic_tammy_plus_eod_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>0.00</td><td>1.00</td></tr>
+  <tr><td>15:58</td><td>OMS-4383DF55B929</td><td>kaity_paper</td><td>systest_meic_eod_kaity</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>0.00</td><td>1.00</td></tr>
+  <tr><td>15:58</td><td>OMS-884D33F5EA40</td><td>sniper_paper</td><td>meic_sl3_eod_sniper_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>0.00</td><td>1.00</td></tr>
+  <tr><td>15:58</td><td>OMS-15D0A339C941</td><td>squid_paper</td><td>meic_eod_squid_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>0.00</td><td>1.00</td></tr>
+  <tr><td>15:59</td><td>OMS-EF170D488CEA</td><td>sniper_paper</td><td>meic_sl3_eod_sniper_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>0.00</td><td>1.00</td></tr>
+  <tr><td>15:59</td><td>OMS-5C317122CDBA</td><td>kaity_paper</td><td>systest_meic_eod_kaity</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>0.00</td><td>1.00</td></tr>
+  <tr><td>15:59</td><td>OMS-E99BDCFC5DFC</td><td>squid_paper</td><td>meic_eod_squid_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>0.00</td><td>1.00</td></tr>
+  <tr><td>15:59</td><td>OMS-2E2D1921EEBD</td><td>sniper_paper</td><td>meic_sl3_eod_sniper_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>0.00</td><td>1.00</td></tr>
+  <tr><td>16:00</td><td>OMS-93DA88FE995A</td><td>szagar_paper</td><td>meic_sl3_eod_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>0.00</td><td>1.00</td></tr>
+  <tr><td>16:00</td><td>OMS-A7EA6627C336</td><td>szagar_paper</td><td>meic_tammy_50w_eod_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>0.00</td><td>1.00</td></tr>
+  <tr><td>16:00</td><td>OMS-B92E4AEEE25F</td><td>szagar_paper</td><td>meic_eod_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>0.00</td><td>1.00</td></tr>
+  <tr><td>16:00</td><td>OMS-6A5DFE7DAF92</td><td>szagar_paper</td><td>meic_tammy_plus_eod_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>0.00</td><td>1.00</td></tr>
+  <tr><td>16:00</td><td>OMS-2892856E74CB</td><td>szagar_paper</td><td>meic_delta_wing_eod_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>0.00</td><td>1.00</td></tr>
+  <tr><td>16:00</td><td>OMS-33176A8F050C</td><td>squid_paper</td><td>meic_eod_squid_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>0.00</td><td>1.00</td></tr>
+  <tr><td>16:00</td><td>OMS-8F62EA627B2C</td><td>kaity_paper</td><td>systest_meic_eod_kaity</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>0.00</td><td>1.00</td></tr>
+  <tr><td>16:00</td><td>OMS-C4454EBA146F</td><td>sniper_paper</td><td>meic_sl3_eod_sniper_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>0.00</td><td>1.00</td></tr>
+  <tr><td>16:00</td><td>OMS-15B5E34FE832</td><td>squid_paper</td><td>meic_eod_squid_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>0.00</td><td>1.00</td></tr>
+  <tr><td>16:01</td><td>OMS-E7F370F88227</td><td>sniper_paper</td><td>meic_sl3_eod_sniper_paper</td><td><span class="badge-err">REJECTED<br><small>Stale MDS quote for SPXW  261130P07310000 (option:SPXW:2026-11-30:put:7310): 70s old (threshold 60s)</small></span></td><td>MKT</td><td></td><td></td></tr>
+  <tr><td>16:01</td><td>OMS-B5200E984695</td><td>sniper_paper</td><td>meic_sl3_eod_sniper_paper</td><td><span class="badge-err">REJECTED<br><small>Stale MDS quote for SPXW  261130C07375000 (option:SPXW:2026-11-30:call:7375): 71s old (threshold 60s)</small></span></td><td>MKT</td><td></td><td></td></tr>
+  <tr><td>16:01</td><td>OMS-6B47901B0510</td><td>kaity_paper</td><td>systest_meic_eod_kaity</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>0.00</td><td>1.00</td></tr>
+  <tr><td>16:01</td><td>OMS-22E8D5695E05</td><td>szagar_paper</td><td>meic_sl3_eod_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>0.00</td><td>1.00</td></tr>
+  <tr><td>16:01</td><td>OMS-ACE698551509</td><td>szagar_paper</td><td>meic_tammy_plus_eod_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>-0.03</td><td>1.00</td></tr>
+  <tr><td>16:01</td><td>OMS-E1C30BA0F0A8</td><td>szagar_paper</td><td>meic_tammy_50w_eod_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>0.00</td><td>1.00</td></tr>
+  <tr><td>16:01</td><td>OMS-029F6F00E368</td><td>szagar_paper</td><td>meic_eod_paper</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>-0.03</td><td>1.00</td></tr>
+  <tr><td>16:02</td><td>OMS-463E3D2EB4C3</td><td>kaity_paper</td><td>systest_meic_eod_kaity</td><td><span class="badge-ok">FILLED</span></td><td>MKT</td><td>0.00</td><td>1.00</td></tr>
+  <tr><td>16:02</td><td>OMS-126B4246A1A3</td><td>szagar_paper</td><td>meic_sl3_eod_paper</td><td><span class="badge-err">REJECTED<br><small>Stale MDS quote for SPXW  261130C07375000 (option:SPXW:2026-11-30:call:7375): 80s old (threshold 60s)</small></span></td><td>MKT</td><td></td><td></td></tr>
+  <tr><td>16:02</td><td>OMS-50C588B8743B</td><td>szagar_paper</td><td>meic_sl3_eod_paper</td><td><span class="badge-err">REJECTED<br><small>Stale MDS quote for SPXW  261130P07330000 (option:SPXW:2026-11-30:put:7330): 81s old (threshold 60s)</small></span></td><td>MKT</td><td></td><td></td></tr>
+  <tr><td>16:02</td><td>OMS-44308DED0B82</td><td>szagar_paper</td><td>meic_tammy_50w_eod_paper</td><td><span class="badge-err">REJECTED<br><small>Stale MDS quote for SPXW  261130C07395000 (option:SPXW:2026-11-30:call:7395): 82s old (threshold 60s)</small></span></td><td>MKT</td><td></td><td></td></tr>
+  <tr><td>16:02</td><td>OMS-22939305E3F4</td><td>kaity_paper</td><td>systest_meic_eod_kaity</td><td><span class="badge-err">REJECTED<br><small>Stale MDS quote for SPXW  261130P07315000 (option:SPXW:2026-11-30:put:7315): 82s old (threshold 60s)</small></span></td><td>MKT</td><td></td><td></td></tr>
+  <tr><td>16:02</td><td>OMS-0770C4647113</td><td>szagar_paper</td><td>meic_tammy_50w_eod_paper</td><td><span class="badge-err">REJECTED<br><small>Stale MDS quote for SPXW  261130P07310000 (option:SPXW:2026-11-30:put:7310): 83s old (threshold 60s)</small></span></td><td>MKT</td><td></td><td></td></tr>
+  <tr><td>16:02</td><td>OMS-C2D721A11DC8</td><td>kaity_paper</td><td>systest_meic_eod_kaity</td><td><span class="badge-err">REJECTED<br><small>Stale MDS quote for SPXW  261130C07405000 (option:SPXW:2026-11-30:call:7405): 83s old (threshold 60s)</small></span></td><td>MKT</td><td></td><td></td></tr>
+  <tr><td>16:02</td><td>OMS-28166223B4FC</td><td>szagar_paper</td><td>meic_tammy_50w_eod_paper</td><td><span class="badge-err">REJECTED<br><small>Stale MDS quote for SPXW  261130P07330000 (option:SPXW:2026-11-30:put:7330): 84s old (threshold 60s)</small></span></td><td>MKT</td><td></td><td></td></tr>
+  <tr><td>16:02</td><td>OMS-0CCFF69F7349</td><td>kaity_paper</td><td>systest_meic_eod_kaity</td><td><span class="badge-err">REJECTED<br><small>Stale MDS quote for SPXW  261130P07315000 (option:SPXW:2026-11-30:put:7315): 84s old (threshold 60s)</small></span></td><td>MKT</td><td></td><td></td></tr>
+  <tr><td>16:02</td><td>OMS-1F311E72EBD3</td><td>kaity_paper</td><td>systest_meic_eod_kaity</td><td><span class="badge-err">REJECTED<br><small>Stale MDS quote for SPXW  261130C07395000 (option:SPXW:2026-11-30:call:7395): 85s old (threshold 60s)</small></span></td><td>MKT</td><td></td><td></td></tr>
+  <tr><td>16:02</td><td>OMS-0078D97645CD</td><td>kaity_paper</td><td>systest_meic_eod_kaity</td><td><span class="badge-err">REJECTED<br><small>Stale MDS quote for SPXW  261130P07310000 (option:SPXW:2026-11-30:put:7310): 85s old (threshold 60s)</small></span></td><td>MKT</td><td></td><td></td></tr>
+  <tr><td>16:02</td><td>OMS-7A8C1B72FE7F</td><td>kaity_paper</td><td>systest_meic_eod_kaity</td><td><span class="badge-err">REJECTED<br><small>Stale MDS quote for SPXW  261130C07375000 (option:SPXW:2026-11-30:call:7375): 86s old (threshold 60s)</small></span></td><td>MKT</td><td></td><td></td></tr>
+  <tr><td>16:02</td><td>OMS-D86584077661</td><td>kaity_paper</td><td>systest_meic_eod_kaity</td><td><span class="badge-err">REJECTED<br><small>Stale MDS quote for SPXW  261130P07330000 (option:SPXW:2026-11-30:put:7330): 87s old (threshold 60s)</small></span></td><td>MKT</td><td></td><td></td></tr>
+  <tr><td>16:02</td><td>OMS-DD4441F51519</td><td>kaity_paper</td><td>systest_meic_eod_kaity</td><td><span class="badge-err">REJECTED<br><small>Stale MDS quote for SPXW  261130C07375000 (option:SPXW:2026-11-30:call:7375): 87s old (threshold 60s)</small></span></td><td>MKT</td><td></td><td></td></tr>
+</table>
+
+<h2>P&amp;L &#8212; Closed Positions</h2>
+<table>
+  <tr><th>Underlying</th><th>Strategy</th><th>Account</th><th>Opened (ET)</th><th>Closed (ET)</th><th>Hold</th><th>Max Profit</th><th>Realized P&amp;L</th></tr>
+  <tr><td>QQQ</td><td>double_diagonal<br><small>dbl_diag_etf_kaity_paper · TG-29997</small></td><td>kaity_paper</td><td>11-27 13:45</td><td>03:00</td><td>61.2h</td><td>—</td><td class="profit">$123.00</td></tr>
+  <tr><td>SPY</td><td>vertical_call<br><small>sosnoff_put_spread_paper · TG-28937</small></td><td>szagar_paper</td><td>11-19 10:30</td><td>06:30</td><td>260.0h</td><td>$80</td><td class="profit">$39.00</td></tr>
+  <tr><td>QQQ</td><td>double_calendar<br><small>dbl_cal_etf_kaity_paper · TG-29755</small></td><td>kaity_paper</td><td>11-25 13:45</td><td>06:30</td><td>112.8h</td><td>—</td><td class="profit">$79.50</td></tr>
+  <tr><td>QQQ</td><td>double_calendar<br><small>dbl_cal_etf_ext_kaity_paper · TG-29757</small></td><td>kaity_paper</td><td>11-25 13:45</td><td>06:30</td><td>112.8h</td><td>—</td><td class="profit">$81.00</td></tr>
+  <tr><td>SPXW</td><td>vertical_call<br><small>sosnoff_put_ratio_1x2_paper · TG-17242</small></td><td>szagar_paper</td><td>10-06 10:30</td><td>10:00</td><td>1320.5h</td><td>$2,940</td><td class="profit">$7,100.00</td></tr>
+  <tr><td>SPXW</td><td>vertical_call<br><small>sosnoff_put_ratio_1x2_paper · TG-16452</small></td><td>szagar_paper</td><td>10-02 10:30</td><td>10:05</td><td>1416.6h</td><td>$3,170</td><td class="profit">$3,590.00</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>idx_ic_45dte_estwin_paper · TG-21156</small></td><td>szagar_paper</td><td>10-19 10:30</td><td>10:05</td><td>1008.6h</td><td>$2,180</td><td class="loss">$-6,060.00</td></tr>
+  <tr><td>SPXW</td><td>butterfly_call<br><small>bwb_spx_put_1000_kaity_paper · TG-30042</small></td><td>kaity_paper</td><td>11-30 10:00</td><td>10:05</td><td>0.1h</td><td>$160</td><td class="profit">$40.00</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>idx_ic_45dte_estwin_paper · TG-21608</small></td><td>szagar_paper</td><td>10-20 10:30</td><td>10:05</td><td>984.6h</td><td>$2,270</td><td class="loss">$-5,930.00</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>idx_ic_45dte_estwin_paper · TG-22050</small></td><td>szagar_paper</td><td>10-21 10:30</td><td>10:06</td><td>960.6h</td><td>$2,120</td><td class="loss">$-6,440.00</td></tr>
+  <tr><td>SPXW</td><td>vertical_call<br><small>sniper_ir · TG-30043</small></td><td>sniper_paper</td><td>11-30 10:00</td><td>10:11</td><td>0.2h</td><td>$215</td><td class="profit">$100.00</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>sniper_ic · TG-30044</small></td><td>sniper_paper</td><td>11-30 10:00</td><td>10:14</td><td>0.2h</td><td>$245</td><td class="profit">$115.00</td></tr>
+  <tr><td>SPXW</td><td>butterfly_call<br><small>bwb_spx_put_1030_kaity_paper · TG-30063</small></td><td>kaity_paper</td><td>11-30 10:30</td><td>10:35</td><td>0.1h</td><td>$65</td><td class="profit">$20.00</td></tr>
+  <tr><td>EW1G7</td><td>iron_condor<br><small>fut_ic_45dte_volx_paper · TG-30088</small></td><td>szagar_paper</td><td>11-30 10:45</td><td>10:55</td><td>0.2h</td><td>$750</td><td class="loss">$-5.00</td></tr>
+  <tr><td>SPXW</td><td>butterfly_call<br><small>bwb_spx_put_pt50_kaity_paper · TG-30102</small></td><td>kaity_paper</td><td>11-30 11:00</td><td>11:05</td><td>0.1h</td><td>$155</td><td class="profit">$80.00</td></tr>
+  <tr><td>SPXW</td><td>butterfly_call<br><small>bwb_spx_put_kaity_paper · TG-30100</small></td><td>kaity_paper</td><td>11-30 11:00</td><td>11:05</td><td>0.1h</td><td>$155</td><td class="profit">$40.00</td></tr>
+  <tr><td>SPXW</td><td>butterfly_call<br><small>bwb_spx_put_mc1_kaity_paper · TG-30101</small></td><td>kaity_paper</td><td>11-30 11:00</td><td>11:05</td><td>0.1h</td><td>$155</td><td class="profit">$40.00</td></tr>
+  <tr><td>SPXW</td><td>single<br><small>smb_momo_v1 · TG-30085</small></td><td>sniper_paper</td><td>11-30 10:45</td><td>11:14</td><td>0.5h</td><td>—</td><td class="loss">$-317.50</td></tr>
+  <tr><td>QQQ</td><td>single<br><small>smb_momo_qqq_v1 · TG-30083</small></td><td>sniper_paper</td><td>11-30 10:45</td><td>11:20</td><td>0.6h</td><td>—</td><td class="loss">$-49.00</td></tr>
+  <tr><td>QQQ</td><td>single<br><small>smb_momo_qqq_v1 · TG-30186</small></td><td>sniper_paper</td><td>11-30 12:45</td><td>13:06</td><td>0.3h</td><td>—</td><td class="profit">$37.00</td></tr>
+  <tr><td>SPXW</td><td>iron_fly<br><small>idx_ibfly_0dte_30w_ok_squid_paper · TG-30112</small></td><td>squid_paper</td><td>11-30 11:00</td><td>14:48</td><td>3.8h</td><td>$2,150</td><td class="profit">$440.00</td></tr>
+  <tr><td>SPXW</td><td>iron_fly<br><small>idx_ibfly_0dte_30w_ok_kaity_paper · TG-30114</small></td><td>kaity_paper</td><td>11-30 11:00</td><td>14:48</td><td>3.8h</td><td>$2,200</td><td class="profit">$490.00</td></tr>
+  <tr><td>EWX6</td><td>iron_fly<br><small>fut_ibfly_0dte_30w_ok_paper · TG-30124</small></td><td>szagar_paper</td><td>11-30 11:00</td><td>14:48</td><td>3.8h</td><td>$1,063</td><td class="profit">$237.50</td></tr>
+  <tr><td>SPXW</td><td>iron_fly<br><small>idx_ibfly_0dte_30w_ok_paper · TG-30118</small></td><td>szagar_paper</td><td>11-30 11:00</td><td>14:48</td><td>3.8h</td><td>$2,200</td><td class="profit">$457.50</td></tr>
+  <tr><td>EWX6</td><td>iron_fly<br><small>ibfly_0dte_30w_paper · TG-30284</small></td><td>szagar_paper</td><td>11-30 14:32</td><td>15:30</td><td>1.0h</td><td>$1,510</td><td class="profit">$200.00</td></tr>
+  <tr><td>E3AZ6</td><td>double_calendar<br><small>dbl_cal_fut_ext_paper · TG-30222</small></td><td>szagar_paper</td><td>11-30 13:45</td><td>15:50</td><td>2.1h</td><td>—</td><td class="profit">$437.50</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>meic_john_be_atlas_paper · TG-30250</small></td><td>atlas_paper</td><td>11-30 14:30</td><td>15:51</td><td>1.3h</td><td>$310</td><td class="loss">$-327.50</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>meic_squid_paper · TG-29990</small></td><td>squid_paper</td><td>11-27 13:00</td><td>15:55</td><td>74.9h</td><td>$550</td><td class="loss">$-565.00</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>meic_john_be_atlas_paper · TG-30145</small></td><td>atlas_paper</td><td>11-30 11:30</td><td>15:55</td><td>4.4h</td><td>$240</td><td class="loss">$-37.50</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>meic_tammy_50w_paper · TG-30149</small></td><td>szagar_paper</td><td>11-30 11:30</td><td>15:55</td><td>4.4h</td><td>$330</td><td class="loss">$-12.50</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>meic_paper · TG-30147</small></td><td>szagar_paper</td><td>11-30 11:30</td><td>15:55</td><td>4.4h</td><td>$235</td><td class="loss">$-42.50</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>meic_sl3_paper · TG-30141</small></td><td>szagar_paper</td><td>11-30 11:30</td><td>15:55</td><td>4.4h</td><td>$245</td><td class="loss">$-167.50</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>meic_delta_wing_paper · TG-30172</small></td><td>szagar_paper</td><td>11-30 12:30</td><td>15:55</td><td>3.4h</td><td>$250</td><td class="loss">$-62.50</td></tr>
+  <tr><td>SPXW</td><td>vertical_call<br><small>tp_0dte_put_spread_paper · TG-30074</small></td><td>szagar_paper</td><td>11-30 10:30</td><td>15:55</td><td>5.4h</td><td>$45</td><td class="profit">$35.00</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>meic_tammy_plus_paper · TG-30151</small></td><td>szagar_paper</td><td>11-30 11:30</td><td>15:55</td><td>4.4h</td><td>$250</td><td class="loss">$-27.50</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>meic_sl3_sniper_paper · TG-29992</small></td><td>sniper_paper</td><td>11-27 13:00</td><td>15:55</td><td>74.9h</td><td>$560</td><td class="profit">$172.50</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>meic_squid_paper · TG-30115</small></td><td>squid_paper</td><td>11-30 11:00</td><td>15:55</td><td>4.9h</td><td>$160</td><td class="loss">$-72.50</td></tr>
+  <tr><td>SPXW</td><td>vertical_call<br><small>vixdyn_ps_fixed_paper · TG-29181</small></td><td>szagar_paper</td><td>11-20 15:30</td><td>15:56</td><td>240.4h</td><td>$615</td><td class="profit">$605.00</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>meic_john_be_atlas_paper · TG-30193</small></td><td>atlas_paper</td><td>11-30 13:00</td><td>15:56</td><td>2.9h</td><td>$215</td><td class="profit">$215.00</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>systest_meic_kaity · TG-29994</small></td><td>kaity_paper</td><td>11-27 13:00</td><td>15:56</td><td>74.9h</td><td>$560</td><td class="profit">$227.50</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>meic_sl3_sniper_paper · TG-30120</small></td><td>sniper_paper</td><td>11-30 11:00</td><td>15:56</td><td>4.9h</td><td>$155</td><td class="loss">$-162.50</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>meic_squid_paper · TG-30137</small></td><td>squid_paper</td><td>11-30 11:30</td><td>15:56</td><td>4.4h</td><td>$170</td><td class="loss">$-107.50</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>meic_john_be_atlas_paper · TG-30236</small></td><td>atlas_paper</td><td>11-30 14:00</td><td>15:56</td><td>1.9h</td><td>$270</td><td class="">$0.00</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>meic_delta_wing_paper · TG-30218</small></td><td>szagar_paper</td><td>11-30 13:30</td><td>15:56</td><td>2.4h</td><td>$200</td><td class="loss">$-37.50</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>meic_tammy_50w_paper · TG-30153</small></td><td>szagar_paper</td><td>11-30 12:00</td><td>15:56</td><td>3.9h</td><td>$275</td><td class="loss">$-47.50</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>meic_tammy_plus_paper · TG-30166</small></td><td>szagar_paper</td><td>11-30 12:30</td><td>15:56</td><td>3.4h</td><td>$240</td><td class="loss">$-87.50</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>meic_sl3_paper · TG-30168</small></td><td>szagar_paper</td><td>11-30 12:30</td><td>15:56</td><td>3.4h</td><td>$240</td><td class="loss">$-200.00</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>meic_paper · TG-30164</small></td><td>szagar_paper</td><td>11-30 12:30</td><td>15:56</td><td>3.4h</td><td>$240</td><td class="loss">$-87.50</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>meic_sl3_sniper_paper · TG-30139</small></td><td>sniper_paper</td><td>11-30 11:30</td><td>15:57</td><td>4.5h</td><td>$240</td><td class="loss">$-172.50</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>meic_squid_paper · TG-30157</small></td><td>squid_paper</td><td>11-30 12:00</td><td>15:57</td><td>4.0h</td><td>$205</td><td class="loss">$-62.50</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>meic_sl3_sniper_paper · TG-30159</small></td><td>sniper_paper</td><td>11-30 12:00</td><td>15:58</td><td>4.0h</td><td>$195</td><td class="loss">$-240.00</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>meic_squid_paper · TG-30161</small></td><td>squid_paper</td><td>11-30 12:30</td><td>15:58</td><td>3.5h</td><td>$240</td><td class="loss">$-87.50</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>meic_paper · TG-30199</small></td><td>szagar_paper</td><td>11-30 13:00</td><td>15:58</td><td>3.0h</td><td>$220</td><td class="profit">$7.50</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>meic_delta_wing_paper · TG-30242</small></td><td>szagar_paper</td><td>11-30 14:00</td><td>15:58</td><td>2.0h</td><td>$275</td><td class="loss">$-67.50</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>meic_tammy_50w_paper · TG-30170</small></td><td>szagar_paper</td><td>11-30 12:30</td><td>15:58</td><td>3.5h</td><td>$310</td><td class="loss">$-125.00</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>meic_tammy_plus_paper · TG-30198</small></td><td>szagar_paper</td><td>11-30 13:00</td><td>15:58</td><td>3.0h</td><td>$220</td><td class="profit">$7.50</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>systest_meic_kaity · TG-30050</small></td><td>kaity_paper</td><td>11-30 10:00</td><td>15:58</td><td>6.0h</td><td>$130</td><td class="profit">$130.00</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>meic_squid_paper · TG-30189</small></td><td>squid_paper</td><td>11-30 13:00</td><td>15:58</td><td>3.0h</td><td>$215</td><td class="profit">$2.50</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>meic_sl3_sniper_paper · TG-30192</small></td><td>sniper_paper</td><td>11-30 13:00</td><td>15:59</td><td>3.0h</td><td>$220</td><td class="profit">$220.00</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>systest_meic_kaity · TG-30070</small></td><td>kaity_paper</td><td>11-30 10:30</td><td>15:59</td><td>5.5h</td><td>$155</td><td class="loss">$-122.50</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>meic_sl3_paper · TG-30197</small></td><td>szagar_paper</td><td>11-30 13:00</td><td>16:00</td><td>3.0h</td><td>$220</td><td class="profit">$220.00</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>meic_paper · TG-30239</small></td><td>szagar_paper</td><td>11-30 14:00</td><td>16:00</td><td>2.0h</td><td>$270</td><td class="loss">$-57.50</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>meic_tammy_plus_paper · TG-30240</small></td><td>szagar_paper</td><td>11-30 14:00</td><td>16:00</td><td>2.0h</td><td>$275</td><td class="loss">$-52.50</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>meic_delta_wing_paper · TG-30258</small></td><td>szagar_paper</td><td>11-30 14:30</td><td>16:00</td><td>1.5h</td><td>$330</td><td class="loss">$-77.50</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>meic_squid_paper · TG-30212</small></td><td>squid_paper</td><td>11-30 13:30</td><td>16:00</td><td>2.5h</td><td>$230</td><td class="profit">$230.00</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>systest_meic_kaity · TG-30122</small></td><td>kaity_paper</td><td>11-30 11:00</td><td>16:00</td><td>5.0h</td><td>$155</td><td class="loss">$-135.00</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>meic_sl3_sniper_paper · TG-30215</small></td><td>sniper_paper</td><td>11-30 13:30</td><td>16:00</td><td>2.5h</td><td>$225</td><td class="profit">$225.00</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>meic_squid_paper · TG-30230</small></td><td>squid_paper</td><td>11-30 14:00</td><td>16:00</td><td>2.0h</td><td>$285</td><td class="loss">$-42.50</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>systest_meic_kaity · TG-30143</small></td><td>kaity_paper</td><td>11-30 11:30</td><td>16:01</td><td>4.5h</td><td>$250</td><td class="loss">$-152.50</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>meic_tammy_plus_paper · TG-30255</small></td><td>szagar_paper</td><td>11-30 14:30</td><td>16:01</td><td>1.5h</td><td>$310</td><td class="profit">$37.50</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>meic_tammy_50w_paper · TG-30209</small></td><td>szagar_paper</td><td>11-30 13:00</td><td>16:01</td><td>3.0h</td><td>$280</td><td class="profit">$280.00</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>meic_paper · TG-30252</small></td><td>szagar_paper</td><td>11-30 14:30</td><td>16:01</td><td>1.5h</td><td>$310</td><td class="loss">$-85.00</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>systest_meic_kaity · TG-30155</small></td><td>kaity_paper</td><td>11-30 12:00</td><td>16:02</td><td>4.0h</td><td>$205</td><td class="loss">$-142.50</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>systest_meic_kaity · TG-30232 · expired</small></td><td>kaity_paper</td><td>11-30 14:00</td><td>16:15</td><td>2.2h</td><td>$270</td><td class="profit">$270.00</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>systest_meic_kaity · TG-30169 · mixed</small></td><td>kaity_paper</td><td>11-30 12:30</td><td>16:15</td><td>3.7h</td><td>$240</td><td class="loss">$-87.50</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>meic_john_be_atlas_paper · TG-30163 · mixed</small></td><td>atlas_paper</td><td>11-30 12:30</td><td>16:15</td><td>3.7h</td><td>$240</td><td class="loss">$-37.50</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>systest_meic_kaity · TG-30214 · expired</small></td><td>kaity_paper</td><td>11-30 13:30</td><td>16:15</td><td>2.7h</td><td>$225</td><td class="profit">$225.00</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>systest_meic_kaity · TG-30251 · expired</small></td><td>kaity_paper</td><td>11-30 14:30</td><td>16:15</td><td>1.7h</td><td>$310</td><td class="profit">$310.00</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>systest_meic_kaity · TG-30191 · expired</small></td><td>kaity_paper</td><td>11-30 13:00</td><td>16:15</td><td>3.2h</td><td>$215</td><td class="profit">$215.00</td></tr>
+</table>
+<p>
+  <strong>Day Total:</strong>
+  <span class="loss">-$5,212.00</span>
+  &nbsp;|&nbsp; Winners: 39 &nbsp;|&nbsp; Losers: 39 &nbsp;|&nbsp; Scratch: 1
+  <br><small>By account: szagar_paper -$6,418.50 · kaity_paper +$1,731.00 · sniper_paper -$72.00 · squid_paper -$265.00 · atlas_paper -$187.50. Groups opened <em>and</em> closed today: +$1,765.50.</small>
+</p>
+
+<h2>Open Positions (entered today)</h2>
+<p style="color:#c62828;font-size:12px">The 7 SPXW 0DTE MEIC groups below (expiry 2026-11-30) should be flat. They are open because the EOD flatten was rejected after the close (see Issues). Expect process_expirations to settle them.</p>
+<table>
+  <tr><th>Underlying</th><th>Strategy</th><th>Account</th><th>Opened (ET)</th><th>Max Profit</th><th>Max Loss</th></tr>
+  <tr><td>EWF7</td><td>vertical_call<br><small>sosnoff_put_ratio_1x2_es_paper · TG-30062</small></td><td>szagar_paper</td><td>10:30</td><td>$2,213</td><td>$2,788</td></tr>
+  <tr><td>EWG7</td><td>vertical_call<br><small>taylor_put_ratio_90dte_es_paper · TG-30066</small></td><td>szagar_paper</td><td>10:30</td><td>$1,913</td><td>$8,088</td></tr>
+  <tr><td>EWG7</td><td>single<br><small>taylor_short_put_ctrl_es_paper · TG-30067</small></td><td>szagar_paper</td><td>10:30</td><td>$2,638</td><td><span class="badge-warn">NULL</span></td></tr>
+  <tr><td>SPXW</td><td>vertical_call<br><small>sosnoff_put_ratio_1x2_paper · TG-30072</small></td><td>szagar_paper</td><td>10:30</td><td>$4,970</td><td>$5,030</td></tr>
+  <tr><td>SPY</td><td>vertical_call<br><small>sosnoff_put_spread_paper · TG-30076</small></td><td>szagar_paper</td><td>10:30</td><td>$65</td><td>$935</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>sosnoff_jade_lizard_paper · TG-30078</small></td><td>szagar_paper</td><td>10:35</td><td>$1,450</td><td>$3,550</td></tr>
+  <tr><td>SPXW</td><td>butterfly_call<br><small>sosnoff_bwb_call_paper · TG-30081</small></td><td>szagar_paper</td><td>10:40</td><td>$310</td><td>$2,190</td></tr>
+  <tr><td>EW1G7</td><td>iron_condor<br><small>fut_ic_45dte_paper · TG-30087</small></td><td>szagar_paper</td><td>10:45</td><td>$750</td><td>$4,250</td></tr>
+  <tr><td>SPXW</td><td>vertical_call<br><small>sosnoff_strangle_paper · TG-30089</small></td><td>szagar_paper</td><td>10:45</td><td>$9,235</td><td>$91,765</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>meic_sl3_sniper_paper · TG-30167</small></td><td>sniper_paper</td><td>12:30</td><td>$240</td><td>$2,260</td></tr>
+  <tr><td>SPXW</td><td>single<br><small>smb_momo_v1 · TG-30185</small></td><td>sniper_paper</td><td>12:45</td><td>—</td><td>$570</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>meic_tammy_50w_paper · TG-30220</small></td><td>szagar_paper</td><td>13:30</td><td>$280</td><td>$4,720</td></tr>
+  <tr><td>QQQ</td><td>double_calendar<br><small>dbl_cal_etf_ext_kaity_paper · TG-30224</small></td><td>kaity_paper</td><td>13:45</td><td>—</td><td>$605</td></tr>
+  <tr><td>QQQ</td><td>double_calendar<br><small>dbl_cal_etf_kaity_paper · TG-30226</small></td><td>kaity_paper</td><td>13:45</td><td>—</td><td>$605</td></tr>
+  <tr><td>QQQ</td><td>double_diagonal<br><small>dbl_diag_etf_kaity_paper · TG-30228</small></td><td>kaity_paper</td><td>13:45</td><td>—</td><td>$341</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>meic_sl3_sniper_paper · TG-30233</small></td><td>sniper_paper</td><td>14:00</td><td>$270</td><td>$2,230</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>meic_sl3_paper · TG-30238</small></td><td>szagar_paper</td><td>14:00</td><td>$270</td><td>$2,230</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>meic_tammy_50w_paper · TG-30248</small></td><td>szagar_paper</td><td>14:00</td><td>$360</td><td>$4,640</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>meic_tammy_50w_paper · TG-30253</small></td><td>szagar_paper</td><td>14:30</td><td>$370</td><td>$4,630</td></tr>
+  <tr><td>SPXW</td><td>iron_condor<br><small>meic_sl3_paper · TG-30256</small></td><td>szagar_paper</td><td>14:30</td><td>$310</td><td>$2,190</td></tr>
+</table>
+
+<h2>Bot Metrics (R)</h2>
+<p>Not available yet. <code>bot-metrics-2026-11-30.json</code> is written at 16:45 ET, after this report runs at about 16:30. This is a known scheduling gap, not a failed rollup.</p>
+
+<h2>Health Snapshots</h2>
+<table>
+  <tr><th>Monitor</th><th>Reading</th></tr>
+  <tr><td>Resource — app-host</td><td>load1 avg 2.4 / peak 8.31 (14:15 ET) · swap avg 6,209 MB / peak 7,211 MB · mem avail avg 19% · zts RSS peak 813 MB · <span class="badge-warn">alert_counts: swap_high=87</span></td></tr>
+  <tr><td>Resource — data-host</td><td>load1 avg 3.07 / peak 6.92 (16:15 ET) · swap 0 MB · mem avail avg 39% · <span class="badge-ok">no alerts</span></td></tr>
+  <tr><td>Greeks shadow (SPXW)</td><td><span class="badge-warn">snapshot present, roots empty</span>. No SPXW paired / ΔMAE / IV MAE / DX-ONLY row was produced.</td></tr>
+  <tr><td>Subscription health</td><td>Last snapshot 16:30 ET (market closed, so STALE is not meaningful): OK 678 · STALE 1,208 · SILENT 3 · MISSING 0 · 20 dark (EFA, JNK, RSP, SGOV, SKEW, SPX, VIX, VIX1D, VIX3M, VIX9D, VVIX, VXD, XBI, XLB, XLC, XLE, XLP, XLU, XLV, XLY). Use an RTH tick to judge.</td></tr>
+  <tr><td>Ledger health</td><td>Not yet written (job runs 17:15 ET). The latest (11-27) has ok=false, and every zts:events consumer group has lag 0.</td></tr>
+  <tr><td>Policy sweep</td><td>No verdict changes (K=972 tested, 5,748 fires / 5,632 closed; 27 candidates, all INSUFFICIENT_DATA), using 11-27 vs 11-26.</td></tr>
+  <tr><td>Econ calendar</td><td><span class="badge-ok">OK</span>: FOMC/CPI/NFP coverage runs to 2027-12-03 (368 days).</td></tr>
+  <tr><td>Skip streaks</td><td><span class="badge-warn">199 streaks</span>: 175 exit.no_entries (idle entries) and 24 others, listed under Issues/Smells.</td></tr>
+</table>
+
+<h2>MDS Performance</h2>
+<table>
+  <tr><th>Metric</th><th>Value</th></tr>
+  <tr><td>Uptime window</td><td>00:00 &#8211; 16:32 ET, continuous on szagar / sydney / tommyboy. The graceful reconnect at 08:00 ET and token rotation at 01:10 ET are scheduled.</td></tr>
+  <tr><td>DXLink reconnects</td><td>1 unexpected (sydney 09:46:58 ET, max recovery 1.38 s) plus scheduled graceful cycles</td></tr>
+  <tr><td>Peak subscriptions</td><td>sydney 612 quotes / 192 greeks at the 09:46 reconnect snapshot. Other instances are not logged per-subscription.</td></tr>
+  <tr><td>Quote latency P50 / P95 / max</td><td>n/a. MDS logs carry no per-RPC GetQuoteOrSubscribe timing_ms.</td></tr>
+  <tr><td>Errors</td><td>0 ERROR · <span class="badge-err">1,792 CRITICAL</span> data_req.reconcile.cap_blocked (szagar 112 / sydney 863 / tommyboy 817; cap 800). Chronic, down from about 13.5k on 11-27.</td></tr>
+  <tr><td>Warnings</td><td>217,897 total. derived.shadow.mismatch 139,178 (known rotten-baseline flood) · data_req.reconcile.cap_block 78,752 · dxlink_disconnected 6 · dxlink_receive 1 · mds.stall.unhealable 1</td></tr>
+</table>
+
+<h2>Issues &amp; Anomalies</h2>
+<table>
+  <tr><th>Time (ET)</th><th>Service</th><th>Issue</th><th>Trace / Signal ID</th></tr>
+  <tr><td>15:55–16:02</td><td>strategy-engine (szagar/kaity/sydney)</td><td><span class="badge-err">MEIC EOD flatten congestion</span>. EOD exits took 377–467 s per fire (normally under 2 s). Leg orders arrived at 16:01–16:02, after the close, and 15 were REJECTED "Stale MDS quote 70–87s old". Six bots logged <code>meic.exit.eod_incomplete</code>. 7 0DTE groups are still open (30167, 30220, 30233, 30238, 30248, 30253, 30256) and 2 ended mixed (30163, 30169). This repeats 11-24 (335 s) and 11-27 (276 stale rejects).</td><td>sig-20261130-205500-meic_eod_paper-ANY-6bdfd294; …-meic_sl3_eod_paper-ANY-0cbfb486; …-meic_tammy_50w_eod_paper-ANY-9abd63d2; …-systest_meic_eod_kaity-ANY-1a7900bc</td></tr>
+  <tr><td>15:55:33</td><td>oms-szagar</td><td><span class="badge-err">ERROR</span> grpc_exception: QueuePool limit of size 5 overflow 5 reached (30 s timeout). It caused the bot error on vixdyn_ps_fixed_expiry_exit_paper and left OMS-F227B353DA08 PENDING_EXECUTION. The 15:56 retry filled (TG-29181 +$605).</td><td>trace f815171667b344ddb032976aca516d5e · sig-20261130-205500-vixdyn_ps_fixed_expiry_exit_paper-ANY-869932b4</td></tr>
+  <tr><td>15:50:03</td><td>ems-paper</td><td><span class="badge-warn">REJECTED</span> OMS-C880936F0EB1 fut_ic_45dte_profit_exit_paper: book too wide on ./ESH7 EW1G7 270205P6300 (22.0 / 41.75, 62% of mid &gt; 50% ceiling). The entry is held for retry.</td><td>sig-20261130-205000-fut_ic_45dte_profit_exit_paper-ANY-a4395457</td></tr>
+  <tr><td>10:05</td><td>ledger / P&amp;L</td><td><span class="badge-err">Day P&amp;L -$5,212</span> (below -$5k). idx_ic_45dte_estwin_paper TG-21156 -$6,060 / TG-21608 -$5,930 / TG-22050 -$6,440 were closed by the 21-DTE exit at about 78% of max loss.</td><td>idx_ic_45dte_estwin_21dte_exit_paper 10:05</td></tr>
+  <tr><td>all day</td><td>mds ×3</td><td><span class="badge-err">CRITICAL ×1,792</span> data_req.reconcile.cap_blocked (cap 800). Chronic: greeks demand is refused at the channel cap.</td><td>—</td></tr>
+  <tr><td>09:46:58</td><td>mds-sydney</td><td><span class="badge-warn">DXLink connection closed unexpectedly</span>. Reconnected in 1.38 s, followed by mds.stall.unhealable at 09:48:20.</td><td>—</td></tr>
+  <tr><td>09:32–14:40</td><td>strategy-engine</td><td><span class="badge-warn">StructureResolution skips</span> (not known-fixed). no_greeks drift guard: iron_man_kaity_paper, jade_lizard_0dte_atm_paper, bwb_spx_put_1130_kaity_paper, meic_delta_wing(_es)_paper. No greeks delivered: tasty_roll_chain_mes_paper. no_strike_in_tolerance: batman ×4, idx_ic_45dte(_estwin/_volx)_paper, ic_16d_5w_paper.</td><td>see Bot Fires</td></tr>
+  <tr><td>15:30–15:40</td><td>strategy-engine szagar</td><td><span class="badge-warn">/ES expiry flatten held</span>. disc_iron_man_es_eod held 11/11 cycles with "bracket_release_blocked", but no disc_iron_man_es group is open in the ledger. This suggests a stale bot_state entry.</td><td>bot_state:szagar_paper:disc_iron_man_es:*</td></tr>
+  <tr><td>12:46–15:45</td><td>strategy-engine kaity</td><td><span class="badge-warn">Group / position mismatch</span>. smb_momo_v1 TG-30185 (0DTE 7360C) is open in the ledger while the trail and EOD exits report positions_absent (96 cycles). Separately, TG-25508 and TG-25517 have been open since 11-03 on an expired 0DTE fly.</td><td>sig-20261130-174500-smb_momo_v1-SPX-7b011c63</td></tr>
+  <tr><td>—</td><td>skip-streaks</td><td><span class="badge-warn">24 non-idle streaks</span>: watchlist.empty ×14 (earnings_play feeder; atlas ×5; neglected_strangle; put_spreads), structure.unresolvable ×4 (iron_man_kaity 8d, ic_16d_5w 9d, jade_lizard_0dte_atm 9d, tasty_roll_chain_mes 9d), entry.max_concurrent ×2 (itm_diag_etf_kaity 7d, pmcc_itm_qqq 9d), gate.feature bwb_rsi_call_kaity 9d, credit.below_min bwb_spx_put_mc2_kaity 5d, signal.absent ic_0dte_em_bwb_defense 45 runs/9d, filter.threshold vol_pairs_entry 9d.</td><td>skip-streaks-2026-11-30.json</td></tr>
+  <tr><td>all day</td><td>resource app-host</td><td><span class="badge-warn">swap_high ×87</span>. Swap averaged 6.2 GB on the 8 GB host.</td><td>resource-health-app-host-2026-11-30.json</td></tr>
+  <tr><td>15:30</td><td>greeks-shadow</td><td><span class="badge-warn">Empty snapshot</span>: roots={}, so there is no SPXW comparison row.</td><td>greeks-shadow-2026-11-30.json</td></tr>
+</table>
+
+<h2>&#128269; Smells &amp; Next Steps</h2>
+<table>
+  <tr><th>Category</th><th>Observation</th><th>Suggested Next Step</th></tr>
+  <tr><td><span class="badge-err">Infrastructure</span></td><td>15:55 EOD exit fires take 377–467 s while the same bots' MEIC stop loops average 0.7–1.8 s with 57–97 s maxima. This is now 3 of the last 5 sessions (11-24, 11-27, 11-30), and OMS ran out of DB connections at 15:55:33.</td><td>Grep <code>sig-20261130-205500-meic_eod_paper-ANY-6bdfd294</code> in strategy-engine-szagar.log for the gap between bot.run.start and the first OMS submit. Check OMS pool sizing (QueuePool 5+5) and whether the per-minute <code>*_stop_paper</code> loops contend with the EOD flatten at 15:55. Consider moving MEIC EODs to a <code>50-59 15</code> retry window.</td></tr>
+  <tr><td><span class="badge-err">Risk</span></td><td>idx_ic_45dte_estwin_paper lost -$6,060 / -$5,930 / -$6,440 against max profit of about $2.1–2.3k (about 2.8× max profit, 78% of max loss). The 21-DTE time exit fired with no earlier stop.</td><td>Review the estwin arm's stop exit (no stop exit appears in today's fires). Compare against the idx_ic_45dte control in <code>trade_facts</code> before the next entry.</td></tr>
+  <tr><td><span class="badge-warn">Coverage</span></td><td>The stale-greeks drift guard (<code>greeks surface inconsistent with fresh parity_forward</code>) blocked 6 bots, mostly at 09:32–09:35 or right at the :00/:30 schedule. iron_man_kaity_paper and jade_lizard_0dte_atm_paper have been blocked every day for 8–9 days.</td><td>Move iron_man_kaity_paper / jade_lizard_0dte_atm_paper entry crons past the first Massive greeks refresh (e.g. 09:40), or check <code>MassiveGreeksProducer</code> cadence at the open.</td></tr>
+  <tr><td><span class="badge-warn">Coverage</span></td><td><code>no_strike_in_tolerance</code> on long-wing offsets hit 8 bots (batman ×4, idx_ic_45dte ×3, ic_16d_5w). They share one theme: wing offsets that land between listed strikes.</td><td>Check the wing offset vs strike spacing at those DTEs in the batman/idx_ic_45dte YAMLs (<code>services/strategy-engine/config/bots/szagar/szagar_paper.yaml</code>). Widen the tolerance or snap to the grid.</td></tr>
+  <tr><td><span class="badge-warn">Config/Param</span></td><td>All 6 MEIC SPX arms skipped the 11:00 entry with "Per-side credit below minimum", and bwb_spx_put_mc2_kaity_paper is on a 5-day credit.below_min streak.</td><td>Pull the observed put/call credits from bot_runs.decision_data for the 11:00 fires and compare them with each arm's per-side <code>min_credit</code>. A low-vol regime may warrant a lineage fork rather than an in-place edit.</td></tr>
+  <tr><td><span class="badge-warn">Config/Param</span></td><td>The earnings_play watchlist is empty, which blocks 14 entry bots (earnings/pead/atlas/neglected_strangle) for 9+ days.</td><td>Re-export the atlas earnings feed. <code>earnings_events</code> is manually fed.</td></tr>
+  <tr><td><span class="badge-warn">Execution</span></td><td>OMS-C880936F0EB1 (fut_ic_45dte_profit_exit_paper) was rejected for a too-wide /ES Feb-27 book at 15:50.</td><td>No change needed if the next RTH retry fills. Watch for a repeat at the next profit-exit cycle.</td></tr>
+  <tr><td><span class="badge-err">Risk</span></td><td>Ledger and position state disagree: smb_momo_v1 TG-30185 is open while its exits see positions_absent; ibfly TG-25508/25517 have been open since 11-03; disc_iron_man_es_eod is blocked by a bracket on an entry with no open group.</td><td>Run the trade-group-review skill on 30185 and 25508. Inspect <code>bot_state:szagar_paper:disc_iron_man_es:*</code>.</td></tr>
+  <tr><td><span class="badge-warn">Infrastructure</span></td><td>Duration outliers: every <code>*_stop_paper</code> MEIC loop had at least one 57–97 s fire against a ~1–2 s average, and several entries ran 60–85 s (e.g. idx_ic_45dte_estwin_21dte_exit_paper 85.6 s).</td><td>Correlate with app-host swap_high (87 alerts; 6–7 GB swap) and Massive on-demand fetch timing.</td></tr>
+</table>
+
+<hr style="border:none;border-top:1px solid #e0e0e0;margin-top:32px">
+<p style="color:#999;font-size:11px">Generated by zts-massive daily-report.sh &#183; 2026-11-30</p>
+</body>
+</html>
